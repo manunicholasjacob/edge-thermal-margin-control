@@ -5,13 +5,14 @@
 Reproducible artifact for **"When Thermal-Margin Control Helps and When It Hurts: A
 Matched-Baseline Study of Convex Allocation for Multi-Tenant Edge Inference"**.
 
-**Status, 16 October 2026:** Under review at IEEE Transactions on Mobile Computing (submitted
-16 Oct 2026; the manuscript title now ends "...for Multi-Tenant Inference on a Mobile-Class SoC").
-It was earlier desk-rejected by IEEE TSUSC on scope (10 Oct 2026, no reviews). An earlier, shorter version
-was desk-rejected by IEEE Embedded Systems Letters on 3 September 2026 as too large for the
-Letter format, and the IEEE Internet of Things Journal rejected the original with a bar on
-revisions. Previous versions of this README described the work as a revised ESL manuscript;
-that is no longer true.
+**Status, 22 December 2026:** Not under review. IEEE Transactions on Mobile Computing rejected
+the manuscript on 21 December 2026, and that journal does not accept resubmissions. The reviewers
+asked for three experiments the September data cannot answer; they are designed, with their
+predictions fixed before any run, in `december-2026/` (see `december-2026/PREREG.md`) and are
+running on the same board. Earlier history: desk-rejected by IEEE TSUSC on scope (10 Oct 2026);
+an earlier, shorter version was desk-rejected by IEEE Embedded Systems Letters on 3 September 2026
+as too large for the Letter format; the IEEE Internet of Things Journal rejected the original with
+a bar on revisions.
 
 ## Correction notice (September 2026)
 
@@ -47,6 +48,17 @@ open-loop load, duty throttling converts thermal margin into queue depth, inflat
 order of magnitude at medium load. No cap placement or arrival process reproduces the retracted
 result. Practitioner rule: enforce thermal caps by request-level admission, not duty throttling,
 and skip the per-tenant solver if throttling is used.
+
+**Correction, December 2026.** The single matched/convex goodput ratio of 1.01 in
+`paper/numbers_v3.tex` (`\npMatchRatio`) was described as holding where the cap binds. It does
+not. It is the mean of two medium-load ratios (homogeneous 1.03, heterogeneous 0.99), and five of
+the six replay pairs behind it never reached the cap. In the pairs where the cap did bind, goodput
+under the tight SLA is near zero for both controllers, so the comparison there is between two
+collapsed systems. `december-2026/numbers_pairs.tex` (from `december-2026/fill_pairs.py`) lists
+every pair with its thermal state. With proportional duty curves and equal per-tenant load, the
+convex allocator splits the budget equally by construction, so matched reproducing it in these
+data is expected rather than a finding. The request-level admission rule above was advice, not a
+tested result; experiment E3 in `december-2026/` tests it.
 
 The March 2026 logs and the superseded manuscript are retained under `legacy/` for provenance.
 
