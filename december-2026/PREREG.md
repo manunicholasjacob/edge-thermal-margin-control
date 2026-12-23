@@ -111,3 +111,63 @@ demand-sized share (about 0.13 for the light tenant) meets throughput and misses
 under CONVEX-with-floor reaches at least 80% of its offered rate (it was 1.4 of 2.9 without the floor);
 (2) CONVEX-with-floor total goodput is within ADMISSION's max-min spread, not above it, because the floor
 takes budget the medium tenant needed. If (1) fails, the 1/x explanation is withdrawn as well.
+
+## Addendum, 24 Dec 2026, before any Block F or G run
+
+Correction to the summary line of the previous addendum: E6's criterion "served p99 under 1 s" failed in all
+six homogeneous SHED runs at high and extreme load (p99 2.5 to 29.7 s), and E8's criterion "SHED p99 within 25%
+of its 180 s value" failed in one of the two 600 s runs (0.95 s against about 0.41 s). Final verdicts for E1 to
+E9 are reported in RESULTS with the data.
+
+**Why Block F.** In E3 the throttled arm (ADMISSION, renamed SPLIT-DUTY below) feeds a 500-deep FIFO with no
+deadline, and at high and extreme load the uncapped system is itself overloaded. The E3 contrast therefore
+mixes three things: the thermal cap, the queue discipline, and the actuator (a CPU quota stretches each
+request; a rejection removes it). Block F separates them.
+
+**Harness changes for F and G** (`campaign3f.py`, `controller3f.py`, `tenant3f.py`, `gen3f.py`; E1 to E9 code
+unchanged). The Poisson arrival schedule is precomputed from the seed (same seeds as E3) in a separate
+generator process per tenant that stays outside the throttled cgroup and pipes scheduled arrival times to the
+tenant; latency is measured from the scheduled time. In E1 to E9 the generator thread ran inside the tenant
+process, so throttling delayed it. The controller logs fan tachometer, fan PWM, fan cooling state and RP1 die
+temperature each second (the board has no ambient sensor). PMIC power is sampled in every F and G run.
+Analysis: `analyze3w.py`, which counts completions in [20, 180) s after tenant start for 180 s runs (the
+controlled window) and divides by 160 s; it is applied to all blocks.
+
+**Block F (72 runs).** Heterogeneous mix, Poisson. Cells: (a) tight cap (50.7 C), medium load (0.5 of solo
+rate), where uncapped queues are stable and the cap binds (uncapped mean temperature about 54.7 C in E3);
+(b) primary cap (53.9 C), medium load; (c) primary cap, high load (0.7), overload context. Arms:
+- UNCAPPED: no cap.
+- SPLIT-DUTY: the E3 ADMISSION arm, equal split of the law-plus-feedback budget as `cpu.max` quotas.
+- SPLIT-DUTY+DROP: SPLIT-DUTY, plus a request whose wait already exceeds (k - 1) x the tenant's solo median
+  service time when it reaches the head of the queue is dropped unserved (k = 2.5).
+- SHED: the E3 SHED arm, same budget as token-bucket admitted rates mu_i(X/n), no quota.
+- SHED-NOCAP: token buckets at fixed rates, 0.9 x measured co-located capacity (19.87, 5.11 and 21.92 req/s
+  for MobileNetV2, ResNet-18 and SqueezeNet: mean completions per second over the four E3 uncapped runs at
+  extreme load, per-tenant completions / 165 s), so 17.88, 4.60 and 19.73 req/s; no thermal loop.
+- DVFS: no quota, no shedding; the same integral loop acts on the frequency ceiling (`scaling_max_freq`, one
+  policy for all four cores) over 1.5 to 2.4 GHz: f += 40 MHz per C per second (the 0.05 core-units per C gain
+  per tenant share, scaled to 2.4 GHz), seeded at 2.4 GHz x min(1, X_seed/n) clipped to [1.5, 2.4] GHz,
+  written rounded down to 100 MHz. If the frequency ceiling cannot be set (preflight or 30 s dry run), DVFS is
+  dropped and reported as not run.
+4 replications, order shuffled within each replication (seed 10), start-temperature gate as before.
+
+Decomposition reported per cell: SHED-NOCAP minus SHED (cost of the cap), SPLIT-DUTY+DROP minus SPLIT-DUTY
+(cost of the unbounded queue), SHED minus SPLIT-DUTY+DROP (residual cost of the actuator).
+
+Predictions (tight-SLA goodput unless stated; "spread" = max minus min over replications):
+- F1. In cell (a), SHED exceeds SPLIT-DUTY+DROP by more than SPLIT-DUTY+DROP's spread, and the two mean
+  temperatures are within 0.5 C. If not, the paper claims no enforcement effect beyond queue discipline.
+- F2. In every cell, SPLIT-DUTY+DROP is at least SPLIT-DUTY.
+- F3. In cell (c), SHED-NOCAP exceeds SHED and runs more than 0.5 C above the cap on average. In cells (a)
+  and (b), SHED-NOCAP sheds under 2% of arrivals and lies within UNCAPPED's spread.
+- F4. DVFS is at least SPLIT-DUTY in every cell and below SHED in cells (a) and (c). No prediction for DVFS
+  against SHED in cell (b).
+- F5. Under the external generator, realized arrival rates of SPLIT-DUTY and SHED agree within 0.5% on common
+  seeds, and in cell (c) SHED and SPLIT-DUTY goodputs are within 15% of their E3 high-load means.
+
+**Block G (12 runs), delay-based shedding.** Homogeneous mix (3x MobileNetV2), primary cap, high and extreme
+load; SHED versus SHED-QD (SHED plus: reject an arrival when (queue length + 1) x the running mean service
+time exceeds k x solo median); 3 replications, seed 12. Prediction G1: SHED-QD's served p99 is under 1 s in all
+six runs and its goodput is at least SHED's in both cells.
+
+Queue: after E9, as `e9_chain_F.sh` on the Pi (dry run, then F, then G, one run at a time).
