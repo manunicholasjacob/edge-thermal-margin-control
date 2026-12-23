@@ -30,10 +30,14 @@ def read_freq():
     return int(open(FREQ).read()) / 1000.0
 
 
+PERIOD_US = [100000]
+
+
 def set_duty(idx, duty):
-    quota = "max" if duty >= 0.999 else str(max(int(duty * 100000), 5000))
+    per = PERIOD_US[0]
+    quota = "max" if duty >= 0.999 else str(max(int(duty * per), max(1000, per // 20)))
     with open(f"{CG}/t{idx}/cpu.max", "w") as f:
-        f.write(f"{quota} 100000")
+        f.write(f"{quota} {per}")
 
 
 def concave_mu(curve):
@@ -141,8 +145,11 @@ def main():
     ap.add_argument("--ki", type=float, default=0.05)
     ap.add_argument("--seed-factor", type=float, default=1.0)
     ap.add_argument("--shed-dir")
+    ap.add_argument("--period-us", type=int, default=100000,
+                    help="cgroup cpu.max period (E4 tests 10000 against the default 100000)")
     ap.add_argument("--output", required=True)
     args = ap.parse_args()
+    PERIOD_US[0] = args.period_us
 
     calib = json.load(open(args.calib))
     b0 = calib["idle_temp_c"]

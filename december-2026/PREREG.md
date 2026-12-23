@@ -58,3 +58,15 @@ SqueezeNet), cgroup v2 `cpu.max` duty enforcement, 180 s runs. Environment in `E
   the cap about as well as ADMISSION (mean temperature within 0.5 C of the cap); SHED's
   violations are rejections, not late completions. If SHED does not hold the cap, the
   practitioner rule is reported with that caveat.
+
+## Addendum, 23 Dec 2026, before any E4 run: E4, why E1 came out as it did
+
+E1's pre-registered prediction failed: CONVEX beat MATCHED in all four cells but by less than the MATCHED
+spread, and ADMISSION beat CONVEX in all four. Per tenant, CONVEX lost most on the lightest tenant, which it
+held at its demand-sized duty (about 0.12). Hypothesis: with the default 100 ms `cpu.max` period, a small
+quota makes each request wait for whole periods, so a demand-sized share meets throughput but not the latency
+SLA. E4 tests it: E1's primary-cap profiles A and B, arms CONVEX (demand utility), MATCHED, ADMISSION, with
+`cpu.max` period 100 ms versus 10 ms, 4 reps (48 runs; quota floor max(1 ms, period/20)).
+Predictions: at 10 ms the lightest tenant's tight-SLA goodput under CONVEX rises to within 20% of its offered
+rate, and CONVEX's total goodput moves to at least ADMISSION's in profile A; at 100 ms E1 replicates. If the
+10 ms period does not change the light tenant's goodput, the quantization explanation is withdrawn.

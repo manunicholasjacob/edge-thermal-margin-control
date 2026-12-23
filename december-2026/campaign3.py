@@ -71,6 +71,8 @@ def rid(r):
     parts = [r["block"], r.get("profile", r["mix"]), r["arrival"], r["load"], r["mode"]]
     if r.get("cap_name", "primary") != "primary":
         parts.append(r["cap_name"])
+    if "period" in r:
+        parts.append(f"per{r['period'] // 1000}ms")
     if "ki" in r:
         parts.append(f"seed{r['seed_factor']:.1f}_ki{r['ki']:.2f}".replace(".", "p"))
     return "_".join(parts) + f"_r{r['rep']}"
@@ -103,6 +105,14 @@ def matrix(block, caps, profiles=None):
             runs.append(dict(block="E1", mix="hetero", profile=f"prof{pname}", arrival="poisson",
                              load="custom", mode=mode, cap_name=cap_name, t_cap=caps[cap_name],
                              rep=rep, fracs=prof["fracs"]))
+    elif block == "E4":
+        # mechanism test for the E1 result: cpu.max period 100 ms vs 10 ms, primary cap, E1's profiles
+        for pname, per, mode, rep in itertools.product(("A", "B"), (100000, 10000),
+                                                       ("convex", "matched", "admission"), REPS):
+            prof = profiles["primary"][pname]
+            runs.append(dict(block="E4", mix="hetero", profile=f"prof{pname}", arrival="poisson",
+                             load="custom", mode=mode, cap_name="primary", t_cap=caps["primary"],
+                             rep=rep, fracs=prof["fracs"], period=per))
     return runs
 
 
@@ -164,7 +174,9 @@ def execute(r, calib):
             "--output", f"{d}/controller.csv"]
     if r["mode"] == "matched":
         ctrl += ["--replay", f"{LOGS}/{partner(r)}/controller.csv"]
-    if r["mode"] == "convex" and r["block"] == "E1":
+    if "period" in r:
+        ctrl += ["--period-us", str(r["period"])]
+    if r["mode"] == "convex" and r["block"] in ("E1", "E4"):
         ctrl += ["--utility", "demand", "--demand",
                  *[f"{rates[m] / RHO_TARGET:.4f}" for m in models]]
     if "ki" in r:
@@ -232,13 +244,13 @@ def main():
         calib = json.load(open(f"{T3}/calib.json"))
         caps = caps_from(calib)
         profiles = None
-        if block == "E1":
+        if block in ("E1", "E4"):
             pf = f"{T3}/e1_profiles.json"
             if not os.path.exists(pf):
                 log("E1: writing pre-registered profiles from the measured budgets")
                 subprocess.run([PY, f"{T3}/predict_e1.py", "--write"], check=True)
             profiles = json.load(open(pf))["profiles"]
-        runs = order(matrix(block, caps, profiles), seed={"P": 1, "E3": 3, "E1": 11, "E2": 2}[block])
+        runs = order(matrix(block, caps, profiles), seed={"P": 1, "E3": 3, "E1": 11, "E2": 2, "E4": 4}[block])
         log(f"{block}: {len(runs)} runs, caps {caps}")
         for k, r in enumerate(runs, 1):
             t0 = time.time()
