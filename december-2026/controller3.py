@@ -53,7 +53,7 @@ def mu_at(segs, x):
     return min(a * x + b for a, b in segs)
 
 
-def solve_convex(segs_per_tenant, x_budget, n, caps=None):
+def solve_convex(segs_per_tenant, x_budget, n, caps=None, floor=0.05):
     import cvxpy as cp
     x = cp.Variable(n)
     mus = []
@@ -63,7 +63,8 @@ def solve_convex(segs_per_tenant, x_budget, n, caps=None):
             exprs.append(cp.Constant(caps[i]))
         mus.append(cp.minimum(*exprs) if len(exprs) > 1 else exprs[0])
     obj = cp.Maximize(cp.sum([cp.log(m + 1e-3) for m in mus]) / n)
-    cons = [x >= 0.05, x <= 1.0, cp.sum(x) <= x_budget]
+    floor = floor if floor * n <= x_budget else 0.05   # infeasible floor: fall back
+    cons = [x >= floor, x <= 1.0, cp.sum(x) <= x_budget]
     prob = cp.Problem(obj, cons)
     try:
         prob.solve()
@@ -80,7 +81,7 @@ def solve_convex(segs_per_tenant, x_budget, n, caps=None):
         # unique there and the solver may park spare budget anywhere. Keep the
         # solver's allocation up to each tenant's need, then spread any leftover
         # equally (up to 1 core each), so the duty trace is deterministic.
-        need = [duty_for_rate(segs_per_tenant[i], caps[i]) for i in range(n)]
+        need = [max(floor, duty_for_rate(segs_per_tenant[i], caps[i])) for i in range(n)]
         xs = [min(v, need[i]) for i, v in enumerate(xs)]
         left = x_budget - sum(xs)
         if left > 1e-6:
@@ -145,6 +146,8 @@ def main():
     ap.add_argument("--ki", type=float, default=0.05)
     ap.add_argument("--seed-factor", type=float, default=1.0)
     ap.add_argument("--shed-dir")
+    ap.add_argument("--duty-floor", type=float, default=0.05,
+                    help="E9: minimum per-tenant duty for CONVEX (latency SLA needs duty >= 1/k)")
     ap.add_argument("--period-us", type=int, default=100000,
                     help="cgroup cpu.max period (E4 tests 10000 against the default 100000)")
     ap.add_argument("--output", required=True)
@@ -195,7 +198,7 @@ def main():
                                          n * 0.05, float(n)))
             admit = [float("nan")] * n
             if args.mode == "convex":
-                duties = solve_convex(segs, x_budget, n, caps)
+                duties = solve_convex(segs, x_budget, n, caps, args.duty_floor)
             elif args.mode == "admission":
                 duties = [min(1.0, x_budget / n)] * n
             elif args.mode == "matched":

@@ -93,3 +93,21 @@ Queued to run after E4, in the order E7, E6, E8, E5, same protocol (gate, shuffl
   within 25% of its 180 s value.
 - **E5, E1 at a 10 ms period (48 runs).** E1's profiles at both caps; CONVEX, MATCHED, ADMISSION; 4 reps.
   Prediction: as E4's 10 ms arm (whatever E4 shows, E5 tests it at the tight cap as well).
+
+## Addendum, 23 Dec 2026 22:00 UTC, before any E9 run
+
+Verdicts so far (details in RESULTS once all blocks finish): E4's prediction failed (a 10 ms period did not
+rescue the lightest tenant under CONVEX: 0.9 req/s at 10 ms vs 1.4 at 100 ms of 2.9 offered), so the quota
+quantization explanation is withdrawn. E7's prediction failed (SHEDCONVEX 17.9 vs SHED 18.0 req/s in profile A,
+12.0 vs 12.8 in B). E6 and E8 mostly confirmed (details later).
+
+New explanation, formed after seeing E4 and E7 and therefore tested here rather than claimed: duty throttling
+to share x stretches every request's service time by about 1/x regardless of the period, so a latency SLA of
+k times the solo service time needs x >= 1/k (0.4 for the tight SLA, k = 2.5) whatever the arrival rate. A
+demand-sized share (about 0.13 for the light tenant) meets throughput and misses latency.
+
+**E9 (24 runs).** E1's primary-cap profiles A and B; CONVEX (demand utility) with a per-tenant duty floor of
+0.4, MATCHED (replay of that run), ADMISSION; 4 reps. Predictions: (1) the lightest tenant's tight-SLA goodput
+under CONVEX-with-floor reaches at least 80% of its offered rate (it was 1.4 of 2.9 without the floor);
+(2) CONVEX-with-floor total goodput is within ADMISSION's max-min spread, not above it, because the floor
+takes budget the medium tenant needed. If (1) fails, the 1/x explanation is withdrawn as well.

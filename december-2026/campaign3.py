@@ -72,6 +72,8 @@ def rid(r):
     parts = [r["block"], r.get("profile", r["mix"]), r["arrival"], r["load"], r["mode"]]
     if r.get("cap_name", "primary") != "primary":
         parts.append(r["cap_name"])
+    if "floor" in r:
+        parts.append(f"floor{int(r['floor'] * 100)}")
     if r.get("dur", 180) != 180:
         parts.append(f"dur{r['dur']}")
     if "period" in r:
@@ -147,6 +149,16 @@ def matrix(block, caps, profiles=None):
         for mode, rep in itertools.product(("shed", "admission", "equal"), (1, 2)):
             runs.append(dict(block="E8", mix="hetero", arrival="poisson", load="high", mode=mode,
                              cap_name="primary", t_cap=caps["primary"], rep=rep, dur=600, power=True))
+    elif block == "E9":
+        # post-hoc mechanism from E4/E7: duty throttling stretches each request by 1/x, so a 2.5x
+        # latency SLA needs x >= 0.4 whatever the load; CONVEX with that floor vs ADMISSION, MATCHED
+        for pname, mode, rep in itertools.product(("A", "B"), ("convex", "matched", "admission"), REPS):
+            prof = profiles["primary"][pname]
+            r = dict(block="E9", mix="hetero", profile=f"prof{pname}", arrival="poisson", load="custom",
+                     mode=mode, cap_name="primary", t_cap=caps["primary"], rep=rep, fracs=prof["fracs"])
+            if mode == "convex":
+                r["floor"] = 0.4
+            runs.append(r)
     return runs
 
 
@@ -211,7 +223,9 @@ def execute(r, calib):
         ctrl += ["--replay", f"{LOGS}/{partner(r)}/controller.csv"]
     if "period" in r:
         ctrl += ["--period-us", str(r["period"])]
-    if r["mode"] in ("convex", "shedconvex") and r["block"] in ("E1", "E4", "E5", "E7"):
+    if "floor" in r:
+        ctrl += ["--duty-floor", str(r["floor"])]
+    if r["mode"] in ("convex", "shedconvex") and r["block"] in ("E1", "E4", "E5", "E7", "E9"):
         ctrl += ["--utility", "demand", "--demand",
                  *[f"{rates[m] / RHO_TARGET:.4f}" for m in models]]
     if "ki" in r:
@@ -279,13 +293,13 @@ def main():
         calib = json.load(open(f"{T3}/calib.json"))
         caps = caps_from(calib)
         profiles = None
-        if block in ("E1", "E4", "E5", "E7"):
+        if block in ("E1", "E4", "E5", "E7", "E9"):
             pf = f"{T3}/e1_profiles.json"
             if not os.path.exists(pf):
                 log("E1: writing pre-registered profiles from the measured budgets")
                 subprocess.run([PY, f"{T3}/predict_e1.py", "--write"], check=True)
             profiles = json.load(open(pf))["profiles"]
-        runs = order(matrix(block, caps, profiles), seed={"P": 1, "E3": 3, "E1": 11, "E2": 2, "E4": 4, "E5": 5, "E6": 6, "E7": 7, "E8": 8}[block])
+        runs = order(matrix(block, caps, profiles), seed={"P": 1, "E3": 3, "E1": 11, "E2": 2, "E4": 4, "E5": 5, "E6": 6, "E7": 7, "E8": 8, "E9": 9}[block])
         log(f"{block}: {len(runs)} runs, caps {caps}")
         for k, r in enumerate(runs, 1):
             t0 = time.time()
