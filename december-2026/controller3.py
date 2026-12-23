@@ -132,7 +132,7 @@ def write_rate(path, r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["convex", "admission", "matched", "quota", "equal", "shed"],
+    ap.add_argument("--mode", choices=["convex", "admission", "matched", "quota", "equal", "shed", "shedconvex"],
                     required=True)
     ap.add_argument("--calib", default=os.path.expanduser("~/thermal3/calib.json"))
     ap.add_argument("--models", nargs="+", required=True)
@@ -169,7 +169,7 @@ def main():
     if args.mode == "matched":
         rows = list(csv.DictReader(open(args.replay)))
         replay = [float(r["agg_duty"]) for r in rows]
-    if args.mode == "shed":
+    if args.mode in ("shed", "shedconvex"):
         os.makedirs(args.shed_dir, exist_ok=True)
 
     running = [True]
@@ -190,7 +190,7 @@ def main():
             T = read_temp()
             util = psutil.cpu_percent(interval=None)
             s0 = time.perf_counter()
-            if args.mode in ("convex", "admission", "shed") and step > 0:
+            if args.mode in ("convex", "admission", "shed", "shedconvex") and step > 0:
                 x_budget = float(np.clip(x_budget + args.ki * (args.t_cap - T),
                                          n * 0.05, float(n)))
             admit = [float("nan")] * n
@@ -209,12 +209,20 @@ def main():
                 admit = [mu_at(s, share) for s in segs]
                 for i in range(n):
                     write_rate(f"{args.shed_dir}/t{i}.rate", admit[i])
+            elif args.mode == "shedconvex":
+                # E7: the convex (demand-utility) split decides per-tenant shares of the budget,
+                # but they are enforced as admitted request rates, not cpu.max quotas
+                duties = [1.0] * n
+                shares = solve_convex(segs, x_budget, n, caps)
+                admit = [mu_at(segs[i], shares[i]) for i in range(n)]
+                for i in range(n):
+                    write_rate(f"{args.shed_dir}/t{i}.rate", admit[i])
             else:
                 duties = [1.0] * n
             solver_ms = (time.perf_counter() - s0) * 1000
             for i, d in enumerate(duties):
                 set_duty(i, d)
-            agg = x_budget if args.mode == "shed" else sum(duties)
+            agg = x_budget if args.mode in ("shed", "shedconvex") else sum(duties)
             t_pred = b0 + slope * (25.0 * agg + u_bg)
             w.writerow([step, f"{tick - t0:.2f}", f"{T:.2f}", f"{t_pred:.2f}",
                         f"{read_freq():.0f}", f"{util:.1f}", f"{solver_ms:.2f}",

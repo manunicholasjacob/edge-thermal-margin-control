@@ -70,3 +70,26 @@ SLA. E4 tests it: E1's primary-cap profiles A and B, arms CONVEX (demand utility
 Predictions: at 10 ms the lightest tenant's tight-SLA goodput under CONVEX rises to within 20% of its offered
 rate, and CONVEX's total goodput moves to at least ADMISSION's in profile A; at 100 ms E1 replicates. If the
 10 ms period does not change the light tenant's goodput, the quantization explanation is withdrawn.
+
+## Addendum, 23 Dec 2026, before any E5 to E8 run
+
+Queued to run after E4, in the order E7, E6, E8, E5, same protocol (gate, shuffled order, one run at a time).
+
+- **E7, per-tenant allocation enforced by shedding (16 runs).** E1's primary-cap profiles A and B; SHEDCONVEX
+  (the demand-utility convex split of the same law-plus-feedback budget, turned into per-tenant admitted
+  request rates; no `cpu.max` quota) versus SHED (equal split, as in E3); 4 reps. Prediction: with no quota
+  quantization, SHEDCONVEX's tight-SLA goodput exceeds SHED's in both profiles by more than SHED's max-min
+  spread, because the light and medium tenants are admitted in full and only the heaviest is shed. If it does
+  not, per-tenant allocation adds nothing even without quantization, and the paper says so.
+- **E6, generality of shedding over throttling (48 runs).** Homogeneous mix (3x MobileNetV2), Poisson, primary
+  cap, medium/high/extreme, SHED vs ADMISSION, 3 reps; heterogeneous on-off arrivals, medium/high, SHED vs
+  ADMISSION, 3 reps; tight cap, heterogeneous Poisson, high/extreme, SHED vs ADMISSION vs EQUAL, 3 reps.
+  Prediction: wherever the cap binds, SHED's tight-SLA goodput exceeds ADMISSION's and its served p99 stays
+  under 1 s, with mean temperature within 0.5 C of ADMISSION's; under on-off arrivals at medium load, where
+  the cap may not bind, the two tie.
+- **E8, horizon (6 runs).** Heterogeneous Poisson, high load, primary cap, 600 s instead of 180 s; SHED,
+  ADMISSION, EQUAL, 2 reps, PMIC power on. Prediction: ADMISSION's p99 at 600 s is at least twice its 180 s
+  value (an unstable queue keeps growing, so the 180 s tails were lower bounds), while SHED's p99 stays
+  within 25% of its 180 s value.
+- **E5, E1 at a 10 ms period (48 runs).** E1's profiles at both caps; CONVEX, MATCHED, ADMISSION; 4 reps.
+  Prediction: as E4's 10 ms arm (whatever E4 shows, E5 tests it at the tight cap as well).

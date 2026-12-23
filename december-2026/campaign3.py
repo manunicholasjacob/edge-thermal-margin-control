@@ -30,6 +30,7 @@ MODELS = {
     "squeezenet": f"{HOME}/multi_constraint_edge_inference/models/squeezenet.onnx",
 }
 HETERO = ["mnv2", "resnet18", "squeezenet"]
+HOMO = ["mnv2", "mnv2", "mnv2"]
 LOAD_FRACS = {"low": 0.3, "med": 0.5, "high": 0.7, "extreme": 1.0}
 DUR = 180
 GAP = 10
@@ -71,6 +72,8 @@ def rid(r):
     parts = [r["block"], r.get("profile", r["mix"]), r["arrival"], r["load"], r["mode"]]
     if r.get("cap_name", "primary") != "primary":
         parts.append(r["cap_name"])
+    if r.get("dur", 180) != 180:
+        parts.append(f"dur{r['dur']}")
     if "period" in r:
         parts.append(f"per{r['period'] // 1000}ms")
     if "ki" in r:
@@ -113,6 +116,37 @@ def matrix(block, caps, profiles=None):
             runs.append(dict(block="E4", mix="hetero", profile=f"prof{pname}", arrival="poisson",
                              load="custom", mode=mode, cap_name="primary", t_cap=caps["primary"],
                              rep=rep, fracs=prof["fracs"], period=per))
+    elif block == "E5":
+        # E1 repeated with a 10 ms cpu.max period (convex, matched, admission), both caps, both profiles
+        for pname, cap_name, mode, rep in itertools.product(
+                ("A", "B"), ("primary", "tight"), ("convex", "matched", "admission"), REPS):
+            prof = profiles[cap_name][pname]
+            runs.append(dict(block="E5", mix="hetero", profile=f"prof{pname}", arrival="poisson",
+                             load="custom", mode=mode, cap_name=cap_name, t_cap=caps[cap_name],
+                             rep=rep, fracs=prof["fracs"], period=10000))
+    elif block == "E6":
+        # generality of shedding vs throttling: homogeneous mix, on-off arrivals, tight cap
+        for load, mode, rep in itertools.product(("med", "high", "extreme"), ("shed", "admission"), (1, 2, 3)):
+            runs.append(dict(block="E6", mix="homo", arrival="poisson", load=load, mode=mode,
+                             cap_name="primary", t_cap=caps["primary"], rep=rep))
+        for load, mode, rep in itertools.product(("med", "high"), ("shed", "admission"), (1, 2, 3)):
+            runs.append(dict(block="E6", mix="hetero", arrival="onoff", load=load, mode=mode,
+                             cap_name="primary", t_cap=caps["primary"], rep=rep))
+        for load, mode, rep in itertools.product(("high", "extreme"), ("shed", "admission", "equal"), (1, 2, 3)):
+            runs.append(dict(block="E6", mix="hetero", arrival="poisson", load=load, mode=mode,
+                             cap_name="tight", t_cap=caps["tight"], rep=rep))
+    elif block == "E7":
+        # per-tenant allocation enforced by shedding instead of quotas (no quota quantization)
+        for pname, mode, rep in itertools.product(("A", "B"), ("shedconvex", "shed"), REPS):
+            prof = profiles["primary"][pname]
+            runs.append(dict(block="E7", mix="hetero", profile=f"prof{pname}", arrival="poisson",
+                             load="custom", mode=mode, cap_name="primary", t_cap=caps["primary"],
+                             rep=rep, fracs=prof["fracs"]))
+    elif block == "E8":
+        # 600 s horizon: do throttled tails keep growing (censoring) while shed tails stay flat?
+        for mode, rep in itertools.product(("shed", "admission", "equal"), (1, 2)):
+            runs.append(dict(block="E8", mix="hetero", arrival="poisson", load="high", mode=mode,
+                             cap_name="primary", t_cap=caps["primary"], rep=rep, dur=600, power=True))
     return runs
 
 
@@ -141,15 +175,16 @@ def execute(r, calib):
         return "skip"
     os.makedirs(d, exist_ok=True)
     t_start, waited, gated = gate(calib)
-    models = HETERO
+    dur = r.get("dur", DUR)
+    models = HOMO if r["mix"] == "homo" else HETERO
     fracs = r.get("fracs") or {m: LOAD_FRACS[r["load"]] for m in models}
     rates = {m: calib["models"][m]["solo_rate"] * fracs[m] for m in models}
-    cfg = {**r, "run_id": rid(r), "duration": DUR, "rates": rates, "models": models,
+    cfg = {**r, "run_id": rid(r), "duration": dur, "rates": rates, "models": models,
            "start_temp_c": t_start, "gate_wait_s": round(waited, 1), "gate_ok": gated,
            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     json.dump(cfg, open(f"{d}/config.json", "w"), indent=1)
 
-    shed_dir = f"{d}/shed" if r["mode"] == "shed" else None
+    shed_dir = f"{d}/shed" if r["mode"] in ("shed", "shedconvex") else None
     if shed_dir:
         os.makedirs(shed_dir, exist_ok=True)
     power = None
@@ -160,7 +195,7 @@ def execute(r, calib):
     tenants = []
     for i, m in enumerate(models):
         cmd = [PY, f"{T3}/tenant3.py", "--model", MODELS[m], "--tenant-id", f"t{i}_{m}",
-               "--arrival", r["arrival"], "--rate", str(rates[m]), "--duration", str(DUR + 5),
+               "--arrival", r["arrival"], "--rate", str(rates[m]), "--duration", str(dur + 5),
                "--seed", str(100 * r["rep"] + i), "--output", f"{d}/latency_t{i}_{m}.csv"]
         if shed_dir:
             cmd += ["--shed-rate-file", f"{shed_dir}/t{i}.rate"]
@@ -170,13 +205,13 @@ def execute(r, calib):
         tenants.append(p)
     time.sleep(2)
     ctrl = [PY, f"{T3}/controller3.py", "--mode", r["mode"], "--calib", f"{T3}/calib.json",
-            "--models", *models, "--t-cap", str(r["t_cap"]), "--duration", str(DUR),
+            "--models", *models, "--t-cap", str(r["t_cap"]), "--duration", str(dur),
             "--output", f"{d}/controller.csv"]
     if r["mode"] == "matched":
         ctrl += ["--replay", f"{LOGS}/{partner(r)}/controller.csv"]
     if "period" in r:
         ctrl += ["--period-us", str(r["period"])]
-    if r["mode"] == "convex" and r["block"] in ("E1", "E4"):
+    if r["mode"] in ("convex", "shedconvex") and r["block"] in ("E1", "E4", "E5", "E7"):
         ctrl += ["--utility", "demand", "--demand",
                  *[f"{rates[m] / RHO_TARGET:.4f}" for m in models]]
     if "ki" in r:
@@ -244,13 +279,13 @@ def main():
         calib = json.load(open(f"{T3}/calib.json"))
         caps = caps_from(calib)
         profiles = None
-        if block in ("E1", "E4"):
+        if block in ("E1", "E4", "E5", "E7"):
             pf = f"{T3}/e1_profiles.json"
             if not os.path.exists(pf):
                 log("E1: writing pre-registered profiles from the measured budgets")
                 subprocess.run([PY, f"{T3}/predict_e1.py", "--write"], check=True)
             profiles = json.load(open(pf))["profiles"]
-        runs = order(matrix(block, caps, profiles), seed={"P": 1, "E3": 3, "E1": 11, "E2": 2, "E4": 4}[block])
+        runs = order(matrix(block, caps, profiles), seed={"P": 1, "E3": 3, "E1": 11, "E2": 2, "E4": 4, "E5": 5, "E6": 6, "E7": 7, "E8": 8}[block])
         log(f"{block}: {len(runs)} runs, caps {caps}")
         for k, r in enumerate(runs, 1):
             t0 = time.time()
