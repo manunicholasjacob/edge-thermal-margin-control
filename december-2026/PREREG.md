@@ -171,3 +171,13 @@ time exceeds k x solo median); 3 replications, seed 12. Prediction G1: SHED-QD's
 six runs and its goodput is at least SHED's in both cells.
 
 Queue: after E9, as `e9_chain_F.sh` on the Pi (dry run, then F, then G, one run at a time).
+
+## Harness-fix note, 24 Dec 2026 (not a design change)
+
+During E9, the two REPLAY (MATCHED) runs of replication 1, `E9_profA_poisson_custom_matched_r1` and
+`E9_profB_poisson_custom_matched_r1`, failed before starting: `campaign3.py` looks for the replayed run as
+`..._convex_r1`, but E9 names its CONVEX run `..._convex_floor40_r1`, so the replay file was not found.
+Symlinks under the expected names now point at the E9 CONVEX runs, so replications 2 to 4 run as designed.
+The two failed runs are rerun unchanged, after the last E9 run and before Block F (`e9_chain_rerun.sh`).
+The design, the predictions and the analysis are unchanged; analysis skips the symlinked directories so no
+run is counted twice. If the rerun does not complete, E9's REPLAY arm is reported with three replications.

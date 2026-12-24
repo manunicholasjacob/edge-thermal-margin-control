@@ -96,6 +96,11 @@ def controller(path, t_cap):
          "budget_seed": float(rows[0]["budget"]),
          "budget_late_median": float(np.median(late)) if late else None,
          "solver_ms_mean": float(np.mean([float(r["solver_ms"]) for r in after]))}
+    lt = [r for r in rows if float(r["t_s"]) >= 60]
+    k = 0
+    while lt and f"duty{k}" in lt[0]:
+        o.setdefault("duty_late_median", []).append(float(np.median([float(r[f"duty{k}"]) for r in lt])))
+        k += 1
     if after and "fan_rpm" in after[0]:
         rpm = np.array([float(r["fan_rpm"]) for r in after])
         st = np.array([float(r["fan_state"]) for r in after])
@@ -129,8 +134,8 @@ def main():
     calib = json.load(open(f"{a.root}/calib.json"))
     res = {}
     for d in sorted(glob.glob(f"{a.root}/logs/*/")):
-        if not os.path.exists(f"{d}/_DONE"):
-            continue
+        if not os.path.exists(f"{d}/_DONE") or os.path.islink(d.rstrip("/\\")):
+            continue   # symlinked aliases (E9 replay-path fix) are not separate runs
         cfg = json.load(open(f"{d}/config.json"))
         dur = cfg["duration"]
         r = {"config": cfg, "tenants": {}}
@@ -159,7 +164,7 @@ def main():
             r["energy_per_served_j"] = pw * span / max(served, 1)
             met = r["goodput_tight"] * span
             r["energy_per_met_j"] = (pw * span / met) if met > 0 else None
-        res[os.path.basename(d.rstrip("/"))] = r
+        res[os.path.basename(os.path.normpath(d))] = r
     out = a.out or f"{a.root}/all_results3w.json"
     json.dump(res, open(out, "w"), indent=1)
     print(f"{len(res)} runs -> {out}")
