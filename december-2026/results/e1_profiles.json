@@ -1,0 +1,118 @@
+{
+ "written": "2026-12-22T03:31:32Z",
+ "rule_sha256": "d6dbc9e8483e963c4a567d75f47d778de41c60e05d953a70bd35fa32b7f40eba",
+ "X_star": {
+  "primary": 1.439575,
+  "tight": 1.08635
+ },
+ "X_star_runs": {
+  "primary": [
+   1.44395,
+   1.4739499999999999,
+   1.4352,
+   1.4727,
+   1.40895,
+   1.4327,
+   1.3652,
+   1.4602
+  ],
+  "tight": [
+   1.0451,
+   1.1276
+  ]
+ },
+ "profiles": {
+  "primary": {
+   "A": {
+    "fracs": {
+     "mnv2": 0.1,
+     "resnet18": 0.95,
+     "squeezenet": 0.55
+    },
+    "heavy": "resnet18",
+    "pred_gap": 18.9475,
+    "convex_x": [
+     0.125,
+     0.6572875,
+     0.6572875
+    ],
+    "equal_split_x": [
+     0.47985833333333333,
+     0.47985833333333333,
+     0.47985833333333333
+    ],
+    "pred_goodput_convex": 21.8715,
+    "pred_goodput_equal_split": 2.924,
+    "pred_goodput_uncapped": 21.8715
+   },
+   "B": {
+    "fracs": {
+     "mnv2": 0.95,
+     "resnet18": 0.1,
+     "squeezenet": 0.55
+    },
+    "heavy": "mnv2",
+    "pred_gap": 18.9475,
+    "convex_x": [
+     0.6572875,
+     0.125,
+     0.6572875
+    ],
+    "equal_split_x": [
+     0.47985833333333333,
+     0.47985833333333333,
+     0.47985833333333333
+    ],
+    "pred_goodput_convex": 19.721500000000002,
+    "pred_goodput_equal_split": 0.774,
+    "pred_goodput_uncapped": 19.721500000000002
+   }
+  },
+  "tight": {
+   "A": {
+    "fracs": {
+     "mnv2": 0.1,
+     "resnet18": 0.95,
+     "squeezenet": 0.4
+    },
+    "heavy": "resnet18",
+    "pred_gap": 13.780000000000001,
+    "convex_x": [
+     0.125,
+     0.48067499999999996,
+     0.48067499999999996
+    ],
+    "equal_split_x": [
+     0.36211666666666664,
+     0.36211666666666664,
+     0.36211666666666664
+    ],
+    "pred_goodput_convex": 16.704,
+    "pred_goodput_equal_split": 2.924,
+    "pred_goodput_uncapped": 16.704
+   },
+   "B": {
+    "fracs": {
+     "mnv2": 0.95,
+     "resnet18": 0.1,
+     "squeezenet": 0.4
+    },
+    "heavy": "mnv2",
+    "pred_gap": 13.780000000000001,
+    "convex_x": [
+     0.48067499999999996,
+     0.125,
+     0.48067499999999996
+    ],
+    "equal_split_x": [
+     0.36211666666666664,
+     0.36211666666666664,
+     0.36211666666666664
+    ],
+    "pred_goodput_convex": 14.554000000000002,
+    "pred_goodput_equal_split": 0.774,
+    "pred_goodput_uncapped": 14.554000000000002
+   }
+  }
+ }
+}

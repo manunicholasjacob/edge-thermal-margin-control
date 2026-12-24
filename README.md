@@ -2,17 +2,106 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21844861.svg)](https://doi.org/10.5281/zenodo.21844861)
 
-Reproducible artifact for **"When Thermal-Margin Control Helps and When It Hurts: A
-Matched-Baseline Study of Convex Allocation for Multi-Tenant Edge Inference"**.
+Reproducible artifact for **"A Thermal Cap Is a Queueing Decision: Shedding Versus Throttling for
+Multi-Tenant Inference on a Raspberry Pi 5"** (earlier title: "When Thermal-Margin Control Helps and
+When It Hurts").
 
-**Status, 22 December 2026:** Not under review. IEEE Transactions on Mobile Computing rejected
-the manuscript on 21 December 2026, and that journal does not accept resubmissions. The reviewers
-asked for three experiments the September data cannot answer; they are designed, with their
-predictions fixed before any run, in `december-2026/` (see `december-2026/PREREG.md`) and are
-running on the same board. Earlier history: desk-rejected by IEEE TSUSC on scope (10 Oct 2026);
-an earlier, shorter version was desk-rejected by IEEE Embedded Systems Letters on 3 September 2026
-as too large for the Letter format; the IEEE Internet of Things Journal rejected the original with
-a bar on revisions.
+**Status, 24 December 2026:** a revised manuscript is in preparation; it is not under review. The
+December 2026 campaign (blocks E1 to E9, F and G in `december-2026/`) is complete; its results are
+summarized below and its data are in `december-2026/results/`. Earlier history: rejected by IEEE
+Transactions on Mobile Computing (21 Dec 2026); desk-rejected by IEEE TSUSC on scope (10 Oct 2026);
+an earlier, shorter version was desk-rejected by IEEE Embedded Systems Letters (3 Sep 2026); the IEEE
+Internet of Things Journal rejected the original with a bar on revisions.
+
+## December 2026 results
+
+The December campaign ran 408 gated runs on the same Raspberry Pi 5 in pre-registered blocks. Each block's
+design and predictions were pushed before its first run (GitHub's server-side push times, UTC):
+
+| Blocks | Commit | Pushed | First run |
+|---|---|---|---|
+| E1, E2, E3 (and probe P) | `b26426a` | 2026-12-22 00:56:58 | 2026-12-22 01:16:26 |
+| E4 | `f72d713` | 2026-12-23 13:59:13 | 2026-12-23 13:59:22 |
+| E5 to E8 | `9f19c95` | 2026-12-23 14:05:07 | 2026-12-23 16:43:14 |
+| E9 | `85c3896` | 2026-12-23 21:51:53 | 2026-12-24 00:02:59 |
+| F, G | `43296de` | 2026-12-23 22:53:01 | 2026-12-24 01:38:43 |
+| E9 replay rerun (harness fix) | `2a65d20` | 2026-12-24 00:35:14 | 2026-12-24 01:24:14 |
+
+Arm names used below: UNCAPPED (`equal`), SPLIT-DUTY (`admission`, equal split of the feedback budget as
+`cpu.max` quotas), CONVEX-DUTY (`convex`), REPLAY (`matched`), SHED (budget enforced as admitted request
+rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G). Goodput counts requests completed within
+2.5 times the tenant's solo median service time, per second, over the controlled window (20 s to 180 s).
+
+- **Enforcement (E3).** At the 53.9 C cap and medium load, SHED served 23.8 req/s within the SLA, SPLIT-DUTY
+  9.4 and the uncapped board 22.2. At high and extreme load SHED served 27.9 to 30.8 req/s and SPLIT-DUTY
+  almost none, at the same mean temperature.
+- **Why (Block F).** At the tight cap and medium load, where the uncapped board is stable, adding a deadline
+  drop to the same CPU quota (SPLIT-DUTY+DROP) served 20.3 req/s against SHED's 24.4 and SPLIT-DUTY's 0.0.
+  The pre-registered test that SHED would beat SPLIT-DUTY+DROP by more than its spread failed: the gap is
+  mostly queue discipline, not the actuator. A frequency ceiling (DVFS) held the cap without rejecting
+  requests and served 12.7 req/s there.
+- **Rate sizing (Block G).** With three identical tenants, SHED left multi-second tails; adding a
+  queueing-delay test (SHED-QD) kept every worst-tenant p99 at 0.12 s and raised goodput from 20.3 to 31.6
+  req/s at high load.
+- **Allocation (E1, E4, E5, E7, E9).** No convex per-tenant split beat an equal split of the same feedback
+  budget. REPLAY is not temperature-matched under unequal demand. A duty floor of 0.4 raised the light
+  tenant to 2.36 of its 2.92 req/s offered (E9).
+- **Budget (E2).** At high load integral feedback, not the calibrated law, set the budget; at medium load
+  the evidence is mixed.
+
+Every prediction and its verdict, generated from the data (`december-2026/results/VERDICTS.md`):
+
+| Block | Prediction (abridged) | Observed | Verdict |
+|---|---|---|---|
+| E1 | CONVEX-DUTY beats REPLAY and SPLIT-DUTY by more than REPLAY's spread, both profiles, both caps | C/R/S means: pA: 12.3/10.2/14.8; pB: 10.3/8.5/10.7; tA: 4.2/3.0/10.2; tB: 2.3/1.3/6.3 (n=4 each); 0 of 4 cells | FAILED |
+| E1 | REPLAY and SPLIT-DUTY tie within REPLAY's spread | 1 of 4 cells tie | PARTIAL |
+| E1 | Predicted goodput (e1_profiles.json), profile A primary: CONVEX-DUTY 21.9, equal split 2.9 | observed 12.3 and 14.8 | FAILED |
+| E2 | With feedback both seeds settle within 0.15 core-units (medium load) | 2.07 vs 2.25, gap 0.18 (n=4+4) | FAILED |
+| E2 | With feedback both seeds settle within 0.15 core-units (high load) | 1.51 vs 1.52, gap 0.02 (n=4+4) | CONFIRMED |
+| E2 | No feedback, high load: 1.3x seed above cap in more than half of the seconds | exceedance 99% (n=4) | CONFIRMED |
+| E2 | No feedback, high load: law seed stays near the cap | exceedance 65%, mean 54.55 C (n=4) | FAILED |
+| E3 | High and extreme load: most SHED completions meet the tight SLA while SPLIT-DUTY's p99 is seconds | SHED SLA-met share of completions 87% or more; SPLIT-DUTY p99 46 to 91 s (n=8+8) | CONFIRMED |
+| E3 | SHED's mean temperature within 0.5 C of the cap | 53.85 to 54.02 C (n=12) | CONFIRMED |
+| E3 | SHED's violations are rejections, not late completions (high, extreme) | rejections are 82% or more of violations | CONFIRMED |
+| E4 | 10 ms period: light tenant under CONVEX-DUTY within 20% of its offered rate | 0.86 of 2.92 req/s offered (100 ms: 1.31; n=4) | FAILED |
+| E4 | 10 ms period, profile A: CONVEX-DUTY at least SPLIT-DUTY | 10.9 vs 14.6 req/s (n=4+4) | FAILED |
+| E4 | 100 ms period: E1 replicates (SPLIT-DUTY above CONVEX-DUTY) | 2 of 2 profiles | CONFIRMED |
+| E5 | As E4's 10 ms arm at both caps: light tenant within 20% of offered | primary: 1.01 of 2.92; tight: 0.00 of 2.92 (n=4 each) | FAILED |
+| E5 | As E4's 10 ms arm: CONVEX-DUTY at least SPLIT-DUTY in profile A, both caps | primary: 12.6 vs 15.6; tight: 2.0 vs 8.8 | FAILED |
+| E6 | Where the cap binds, SHED's goodput exceeds SPLIT-DUTY's | 25.8 vs 0.0; 26.7 vs 0.0; 25.2 vs 0.0; 24.6 vs 0.0 (4 cells, n=3 each) | CONFIRMED |
+| E6 | Where the cap binds, SHED's served p99 under 1 s | 6 of 12 SHED runs (homogeneous high and extreme: 2.5 to 29.7 s) | PARTIAL |
+| E6 | Where the cap binds, mean temperatures within 0.5 C | 4 of 4 cells | CONFIRMED |
+| E6 | On-off arrivals, medium load: SHED and SPLIT-DUTY tie | 16.9 vs 16.9 req/s; TOST 10%: passes (n=3+3) | CONFIRMED |
+| E7 | Profile A: SHED-CONVEX beats SHED by more than SHED's spread | 17.4 vs 17.5; SHED late budget 3.00 to 3.00 of 3 (n=4+4) | FAILED; NOT DIAGNOSTIC |
+| E7 | Profile B: SHED-CONVEX beats SHED by more than SHED's spread | 11.7 vs 12.4; SHED late budget 2.60 to 3.00 of 3 (n=4+4) | FAILED; NOT DIAGNOSTIC |
+| E8 | SPLIT-DUTY p99 at 600 s at least twice its 180 s value | 132 to 137 s vs 50 s (n=2) | CONFIRMED |
+| E8 | SHED p99 at 600 s within 25% of its 180 s value | 0.45 and 0.95 s vs 0.42 s; 1 of 2 runs | PARTIAL |
+| E9 | Duty floor 0.4: light tenant reaches 80% of its offered rate (profile A) | 2.36 of 2.92 req/s (n=4) | CONFIRMED |
+| E9 | CONVEX-DUTY with floor within SPLIT-DUTY's max-min range, not above it | A: 12.7 vs 14.8 to 16.6; B: 11.0 vs 10.4 to 11.9 | PARTIAL |
+| F | F1: cell (a), SHED beats SPLIT-DUTY+DROP by more than its spread, temperatures within 0.5 C | 24.4 vs 20.3 req/s; 50.69 vs 50.65 C (n=4+4) | FAILED |
+| F | F2: SPLIT-DUTY+DROP at least SPLIT-DUTY in every cell | (a) 20.3 vs 0.0; (b) 29.1 vs 15.8; (c) 26.6 vs 0.0 | CONFIRMED |
+| F | F3: cell (c), SHED-NOCAP beats SHED and runs more than 0.5 C above the cap | 19.2 vs 27.2 req/s; 56.16 C (n=4+4) | FAILED |
+| F | F3: cells (a), (b), SHED-NOCAP sheds under 2% and lies within UNCAPPED's range | (a) shed 0.8%, 22.43 vs 21.17 to 22.71; (b) shed 0.8%, 22.64 vs 21.62 to 22.63 | PARTIAL |
+| F | F4: DVFS at least SPLIT-DUTY everywhere, below SHED in (a) and (c) | (a) 12.73 vs 0.00 and 24.4; (b) 21.03 vs 15.81 and 21.9; (c) 0.008 vs 0.011 and 27.2 | PARTIAL |
+| F | F5: arrival rates of SPLIT-DUTY and SHED within 0.5%; cell (c) within 15% of E3 | max difference 0.00%; SHED 27.2 vs 28.1, SPLIT-DUTY 0.01 vs 0.00 req/s | CONFIRMED |
+| G | G1: SHED-QD served p99 under 1 s in all runs and goodput at least SHED's | high: p99 up to 0.12 s, 31.6 vs 20.3; extreme: p99 up to 0.12 s, 33.0 vs 21.4 (n=3+3) | CONFIRMED |
+
+Harness note: the two E9 REPLAY runs of replication 1 failed before starting because the harness looked for
+the replayed run under the wrong name; they were rerun unchanged after a note pushed in `2a65d20`.
+
+Data and analysis (`december-2026/`): `results/logs_dec2026.tgz` (per-request and per-second logs of all
+408 runs, calibration, campaign log), `results/all_results3w.json` (windowed per-run analysis,
+`analyze3w.py`), `results/model_dec.json` (queueing-model check, `model_dec.py`), `results/numbers_dec.tex`
+(every December number in the manuscript, `fill_dec.py`). To regenerate:
+
+```bash
+tar xzf december-2026/results/logs_dec2026.tgz -C /tmp/dec   # logs/, calib.json, e1_profiles.json
+python december-2026/analyze3w.py --root /tmp/dec --out all_results3w.json
+python december-2026/model_dec.py /tmp/dec all_results3w.json model_dec.json
+python december-2026/fill_dec.py all_results3w.json /tmp/dec/calib.json /tmp/dec/e1_profiles.json model_dec.json numbers_dec.tex
+python december-2026/make_figs_dec.py all_results3w.json model_dec.json /tmp/dec/calib.json figures
+```
+
 
 ## Correction notice (September 2026)
 
