@@ -623,6 +623,10 @@ fan = [r["controller"].get("fan_on_frac") for r in sel("F") if r["controller"].g
 mac("FFanOnLo", min(fan) * 100 if fan else None, "{:.0f}"); mac("FFanOnHi", max(fan) * 100 if fan else None, "{:.0f}")
 rp1 = [r["controller"].get("rp1_c_mean") for r in sel("F") if r["controller"].get("rp1_c_mean") is not None]
 mac("FRpOneLo", min(rp1) if rp1 else None); mac("FRpOneHi", max(rp1) if rp1 else None)
+capf = [r for b in ("F", "G") for r in sel(b) if r["config"]["arm"] not in ("UNCAPPED", "SHEDNOCAP")]
+mac("FFanCappedMax", max(r["controller"]["fan_state_max"] for r in capf) if capf else None, "{:.0f}")
+uncf = sel("F", arm="UNCAPPED")
+mac("FFanUncMeanHi", max(r["controller"]["fan_state_mean"] for r in uncf) if uncf else None, "{:.2f}")
 dv = sel("F", arm="DVFS")
 mac("FDvfsRuns", len(dv), "{:d}")
 mac("FDvfsFmaxLo", lo(dv, lambda r: r["controller"].get("fmax_mhz_mean", float("nan"))), "{:.0f}")
