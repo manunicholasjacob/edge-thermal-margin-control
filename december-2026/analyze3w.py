@@ -37,15 +37,21 @@ def kv(path):
     return out
 
 
+LEGACY = [False]   # --legacy: analyze3.py's window ([20, dur+5) s, divided by dur-20) for the robustness check
+
+
 def tenant(path, solo_med, dur, rate_intended):
     rows = list(csv.DictReader(open(path)))
     lo, hi = 20.0, float(dur)
+    if LEGACY[0]:
+        hi = float(dur) + 5.0
     win = [r for r in rows if lo <= float(r["t_s"]) < hi]
+    w180 = [float(r["latency_ms"]) for r in rows if 20.0 <= float(r["t_s"]) < 180.0]
     lat = np.array([float(r["latency_ms"]) for r in win])
     svc = np.array([float(r["service_ms"]) for r in win])
     m = kv(path + ".meta")
     g = kv(path + ".gen")
-    span = hi - lo
+    span = float(dur) - 20.0
     run_len = dur + 5.0
     arrived = m.get("arrived")
     lost = m.get("dropped", 0) + m.get("shed", 0)
@@ -54,6 +60,7 @@ def tenant(path, solo_med, dur, rate_intended):
          "expired": int(m.get("expired", 0)), "overflow": int(m.get("overflow", m.get("dropped", 0))),
          "p50_ms": float(np.percentile(lat, 50)) if len(lat) else None,
          "p99_ms": float(np.percentile(lat, 99)) if len(lat) else None,
+         "p99_180_ms": float(np.percentile(w180, 99)) if len(w180) else None,
          "svc_med_ms": float(np.median(svc)) if len(svc) else None,
          "svc_p99_ms": float(np.percentile(svc, 99)) if len(svc) else None,
          "stretch": float(np.median(svc) / solo_med) if len(svc) else None,
@@ -130,7 +137,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.path.expanduser("~/thermal3"))
     ap.add_argument("--out")
+    ap.add_argument("--legacy", action="store_true")
     a = ap.parse_args()
+    LEGACY[0] = a.legacy
     calib = json.load(open(f"{a.root}/calib.json"))
     res = {}
     for d in sorted(glob.glob(f"{a.root}/logs/*/")):
@@ -149,6 +158,7 @@ def main():
             r[f"viol_{name}"] = float(np.mean([t[f"viol_{name}"] for t in ts]))
         r["goodput_k"] = {k: sum(t["goodput_k"][k] for t in ts) for k in ts[0]["goodput_k"]}
         r["p99_worst_ms"] = max(t["p99_ms"] or 0 for t in ts)
+        r["p99_180_worst_ms"] = max(t["p99_180_ms"] or 0 for t in ts)
         r["throughput"] = sum(t["throughput"] for t in ts)
         r["offered"] = sum(cfg["rates"].values())
         r["arr_rate"] = sum(t["arr_rate"] for t in ts) if all(t["arr_rate"] for t in ts) else None

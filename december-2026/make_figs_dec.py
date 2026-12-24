@@ -170,20 +170,32 @@ ax.set_xticks([180, 600]); ax.legend(frameon=False, fontsize=7)
 fig.savefig(f"{OUT}/fig_horizon.pdf")
 plt.close(fig)
 
-# ---- SLA multiplier
+# ---- SLA multiplier (E3 top row, Block F bottom row)
 ks = ["1.5", "2.0", "2.5", "3.0", "4.0", "6.0", "8.0", "10.0"]
-fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.2), sharey=True)
+fig, ax = plt.subplots(2, 3, figsize=(7.2, 4.2), sharey="row")
 for j, l in enumerate(loads):
     for mode in ("shed", "admission", "equal"):
         rs = sel("E3", load=l, mode=mode)
         if rs:
-            ax[j].plot([float(k) for k in ks], [np.mean([r["goodput_k"][k] for r in rs]) for k in ks],
-                       marker="o", ms=2.5, color=COL[MAP[mode]], label=MAP[mode], lw=1)
-    ax[j].axvline(2.5, ls=":", color="k", lw=0.7); ax[j].set_xscale("log")
-    ax[j].set_xticks([1.5, 2.5, 4, 6, 10]); ax[j].set_xticklabels(["1.5", "2.5", "4", "6", "10"])
-    ax[j].set_title({"med": "medium", "high": "high", "extreme": "extreme"}[l], fontsize=8)
-    ax[j].set_xlabel("SLA multiplier k")
-ax[0].set_ylabel("goodput (req/s)"); ax[0].legend(frameon=False, fontsize=6.5)
+            ax[0, j].plot([float(k) for k in ks], [np.mean([r["goodput_k"][k] for r in rs]) for k in ks],
+                          marker="o", ms=2.5, color=COL[MAP[mode]], label=MAP[mode], lw=1)
+    ax[0, j].set_title("E3 " + {"med": "medium", "high": "high", "extreme": "extreme"}[l], fontsize=8)
+fcells = [("tight", "med", "F (a) tight cap, medium"), ("primary", "med", "F (b) primary cap, medium"),
+          ("primary", "high", "F (c) primary cap, high")]
+for j, (cap, load, lab) in enumerate(fcells):
+    for arm in ("SHED", "SPLITDUTY", "SPLITDUTYDROP", "DVFS", "UNCAPPED"):
+        rs = sel("F", cap_name=cap, load=load, arm=arm)
+        if rs:
+            ax[1, j].plot([float(k) for k in ks], [np.mean([r["goodput_k"][k] for r in rs]) for k in ks],
+                          marker="o", ms=2.5, color=COL[MAP[arm]], label=MAP[arm], lw=1)
+    ax[1, j].set_title(lab, fontsize=8)
+for a in ax.flat:
+    a.axvline(2.5, ls=":", color="k", lw=0.7); a.set_xscale("log")
+    a.set_xticks([1.5, 2.5, 4, 6, 10]); a.set_xticklabels(["1.5", "2.5", "4", "6", "10"])
+for a in ax[1]:
+    a.set_xlabel("SLA multiplier k")
+ax[0, 0].set_ylabel("goodput (req/s)"); ax[1, 0].set_ylabel("goodput (req/s)")
+ax[0, 0].legend(frameon=False, fontsize=6.5); ax[1, 0].legend(frameon=False, fontsize=6)
 fig.tight_layout()
 fig.savefig(f"{OUT}/fig_slak.pdf")
 plt.close(fig)

@@ -11,6 +11,8 @@ def verdicts(path):
 
 
 a, b = verdicts(sys.argv[1]), verdicts(sys.argv[2])
+name = sys.argv[3] if len(sys.argv) > 3 else "ndGateExclChanges"
 changed = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
-txt = "no verdict" if not changed else f"{len(changed)} verdict{'s' if len(changed) > 1 else ''} (rows {', '.join(str(i + 1) for i in changed)})"
-print(f"\\newcommand{{\\ndGateExclChanges}}{{{txt}}}")
+rows = [r for r in open(sys.argv[1], encoding="utf-8").read().split("\\newcommand{\\ndTableVerdicts}{%")[1].split("\n}")[0].split("\\\\") if "&" in r]
+txt = "no verdict" if not changed else f"{len(changed)} verdict{'s' if len(changed) > 1 else ''} ({'; '.join(rows[i].split('&')[0].strip() + ' ' + rows[i].split('&')[1].strip()[:40] for i in changed)})"
+print(f"\\newcommand{{\\{name}}}{{{txt}}}")

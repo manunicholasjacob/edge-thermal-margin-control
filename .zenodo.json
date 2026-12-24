@@ -1,6 +1,6 @@
 {
-  "title": "When Thermal-Margin Control Helps and When It Hurts: Convex Allocation for Multi-Tenant Edge Inference on Raspberry Pi 5",
-  "description": "Reproducible artifact for a matched-baseline study of convex thermal-margin allocation for multi-tenant edge inference on a Raspberry Pi 5 (Arm Cortex-A76), the subject of a manuscript. Includes the controller, the matched baselines, the raw campaign data and the scripts that regenerate the manuscript's tables and figures. See the README for the current status of each result.",
+  "title": "A Thermal Cap Is a Queueing Decision: Shedding Versus CPU-Quota Throttling for Multi-Tenant Inference on a Raspberry Pi 5",
+  "description": "Reproducible artifact for a pre-registered study of thermal-cap enforcement for multi-tenant inference on a Raspberry Pi 5: request shedding versus CPU-quota (cgroup cpu.max) throttling, a deadline-drop arm, a frequency-ceiling arm and per-tenant convex allocation. Version 3.0.0 adds the December 2026 campaign (blocks E1 to E9, F and G; 408 runs): pre-registration with its commit history, harness, per-request and per-second logs (december-2026/results/logs_dec2026.tgz), windowed analysis, model check and the verdict of every pre-registered prediction. The September 2026 campaign and its scripts are retained.",
   "upload_type": "software",
   "license": "mit",
   "access_right": "open",
@@ -17,7 +17,10 @@
     "convex allocation",
     "multi-tenant",
     "quality of service",
-    "Raspberry Pi 5"
+    "Raspberry Pi 5",
+    "admission control",
+    "CPU bandwidth control",
+    "pre-registration"
   ],
   "related_identifiers": [
     {
@@ -26,5 +29,6 @@
       "resource_type": "software",
       "scheme": "url"
     }
-  ]
+  ],
+  "version": "3.0.0"
 }

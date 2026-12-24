@@ -1,0 +1,18 @@
+# /sys/class/thermal/thermal_zone0 trip points and cooling device of the Raspberry Pi 5 used for all runs (read 24 Dec 2026; millidegrees C)
+trip_point_0_hyst 0
+trip_point_0_temp 110000
+trip_point_0_type critical
+trip_point_1_hyst 5000
+trip_point_1_temp 50000
+trip_point_1_type active
+trip_point_2_hyst 5000
+trip_point_2_temp 60000
+trip_point_2_type active
+trip_point_3_hyst 5000
+trip_point_3_temp 67500
+trip_point_3_type active
+trip_point_4_hyst 5000
+trip_point_4_temp 75000
+trip_point_4_type active
+pwm-fan
+4
