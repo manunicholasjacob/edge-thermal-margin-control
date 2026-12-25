@@ -467,3 +467,22 @@
 [2026-12-24T06:25:02Z] G [11/12] G_homo_primary_extreme_SHEDQD_r3: ok start=48.0C wait=15s gate_ok=True (205s)
 [2026-12-24T06:28:31Z] G [12/12] G_homo_primary_high_SHEDQD_r3: ok start=48.0C wait=10s gate_ok=True (200s)
 [2026-12-24T06:28:41Z] BLOCKS F,G DONE
+[2026-12-25T02:50:24Z] F preflight: frequency ceiling works (max=1500000 cur=1500000)
+[2026-12-25T02:50:24Z] H: 16 runs, caps {'primary': 53.9, 'tight': 50.7}, arms ['DVFSDROP', 'SHED']
+[2026-12-25T02:53:34Z] H [1/16] H_hetero_tight_med_DVFSDROP_r1: ok start=39.7C wait=0s gate_ok=True (190s)
+[2026-12-25T02:56:54Z] H [2/16] H_hetero_primary_high_DVFSDROP_r1: ok start=44.6C wait=0s gate_ok=True (190s)
+[2026-12-25T03:00:13Z] H [3/16] H_hetero_tight_med_SHED_r1: ok start=48.0C wait=0s gate_ok=True (190s)
+[2026-12-25T03:03:33Z] H [4/16] H_hetero_primary_high_SHED_r1: ok start=45.2C wait=0s gate_ok=True (190s)
+[2026-12-25T03:06:58Z] H [5/16] H_hetero_primary_high_DVFSDROP_r2: ok start=47.4C wait=5s gate_ok=True (195s)
+[2026-12-25T03:10:17Z] H [6/16] H_hetero_tight_med_SHED_r2: ok start=48.0C wait=0s gate_ok=True (190s)
+[2026-12-25T03:13:37Z] H [7/16] H_hetero_tight_med_DVFSDROP_r2: ok start=46.3C wait=0s gate_ok=True (190s)
+[2026-12-25T03:16:56Z] H [8/16] H_hetero_primary_high_SHED_r2: ok start=46.3C wait=0s gate_ok=True (190s)
+[2026-12-25T03:20:16Z] H [9/16] H_hetero_tight_med_DVFSDROP_r3: ok start=48.0C wait=0s gate_ok=True (190s)
+[2026-12-25T03:23:35Z] H [10/16] H_hetero_primary_high_SHED_r3: ok start=45.8C wait=0s gate_ok=True (190s)
+[2026-12-25T03:26:55Z] H [11/16] H_hetero_tight_med_SHED_r3: ok start=48.0C wait=0s gate_ok=True (190s)
+[2026-12-25T03:30:15Z] H [12/16] H_hetero_primary_high_DVFSDROP_r3: ok start=46.3C wait=0s gate_ok=True (190s)
+[2026-12-25T03:33:34Z] H [13/16] H_hetero_primary_high_DVFSDROP_r4: ok start=48.0C wait=0s gate_ok=True (190s)
+[2026-12-25T03:36:59Z] H [14/16] H_hetero_tight_med_DVFSDROP_r4: ok start=47.4C wait=5s gate_ok=True (195s)
+[2026-12-25T03:40:19Z] H [15/16] H_hetero_tight_med_SHED_r4: ok start=45.8C wait=0s gate_ok=True (190s)
+[2026-12-25T03:43:38Z] H [16/16] H_hetero_primary_high_SHED_r4: ok start=45.8C wait=0s gate_ok=True (190s)
+[2026-12-25T03:43:48Z] BLOCKS H DONE

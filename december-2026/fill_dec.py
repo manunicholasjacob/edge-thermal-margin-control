@@ -200,7 +200,7 @@ mac("ColocTotal", sum(coloc.values()) if all(coloc.values()) else None)
 mac("XstarPrimary", XS["primary"], "{:.2f}"); mac("XstarTight", XS["tight"], "{:.2f}")
 mac("XstarShare", XS["primary"] / 3, "{:.2f}"); mac("XstarShareTight", XS["tight"] / 3, "{:.2f}")
 dec_runs = [r for r in R.values() if r["config"]["block"] in
-            ("P", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "F", "G")]
+            ("P", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "F", "G", "H")]
 mac("RunsTotal", len(dec_runs), "{:d}")
 gfail = [r for r in dec_runs if not r["config"].get("gate_ok", True)]
 mac("GateFailN", len(gfail), "{:d}")
@@ -797,10 +797,48 @@ if _os2.path.exists(F60):
     mac("FcShedPnnHiSixty", max(r["p99_worst_ms"] for r in rs) / 1000 if rs else None, "{:.2f}")
     rs3 = [R60[r["config"]["run_id"]] for r in sel("E3", load="high", mode="shed")]
     mac("EthreeShedHighPnnHiSixty", max(r["p99_worst_ms"] for r in rs3) / 1000 if rs3 else None, "{:.2f}")
+    for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
+        h60 = {}
+        for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed")):
+            h60[A] = [R60[r["config"]["run_id"]] for r in sel("H", cap_name=cap, load=load, arm=arm)]
+            mac(f"H{c}{A}GpSixty", mean(h60[A], gp) if h60[A] else None)
+            mac(f"H{c}{A}PnnHiSixty", hi(h60[A], p99) if h60[A] else None, "{:.2f}")
+        mac(f"H{c}PermSixty", perm_p(vals(h60["Dd"], gp), vals(h60["Shed"], gp)) if h60["Dd"] and h60["Shed"] else None, "{:.3f}")
 # time to collapse for SPLIT-DUTY at medium load (E3): last-40 s goodput
 mac("EthreeAdmMedLastLo", lo(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
 mac("EthreeAdmMedLastHi", hi(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
 mac("EthreeShedMedLastLo", lo(sel("E3", load="med", mode="shed"), lambda r: r["goodput_last40"]))
+# Block H: DVFS with a deadline drop, SHED comparator (addendum of 25 Dec)
+HPRED = {"a": 20.99, "c": 15.59}
+hrows = []
+for c, cap, load, lab in (("a", "tight", "med", "(a) tight cap, medium"), ("c", "primary", "high", "(c) primary cap, high")):
+    for arm in ("DVFSDROP", "SHED"):
+        rs = sel("H", cap_name=cap, load=load, arm=arm)
+        A = "Dd" if arm == "DVFSDROP" else "Shed"
+        mac(f"H{c}{A}Gp", mean(rs, gp)); mac(f"H{c}{A}Thr", mean(rs, lambda r: r["throughput"]))
+        mac(f"H{c}{A}Tm", mean(rs, tm), "{:.2f}"); mac(f"H{c}{A}Lost", mean(rs, lost), "{:.0f}")
+        mac(f"H{c}{A}GpLo", lo(rs, gp)); mac(f"H{c}{A}GpHi", hi(rs, gp))
+        if rs:
+            hrows.append(f"{lab if arm == 'DVFSDROP' else ''} & {'DVFS+DROP' if arm == 'DVFSDROP' else 'SHED'} & {len(rs)} & {cell(rs, gp)} & "
+                         f"{rng_s(rs, lambda r: r['throughput'])} & {rng_s(rs, p99, 2)} & {rng_s(rs, tm, 2)} & {rng_s(rs, lost, 0)} \\\\")
+    mac(f"H{c}Pred", HPRED[c], "{:.1f}")
+    _d, _s = sel("H", cap_name=cap, load=load, arm="DVFSDROP"), sel("H", cap_name=cap, load=load, arm="SHED")
+    mac(f"H{c}Perm", perm_p(vals(_d, gp), vals(_s, gp)) if _d and _s else None, "{:.3f}")
+    mac(f"H{c}Tdiff", (mean(_s, tm) - mean(_d, tm)) if _d and _s else None, "{:.2f}")
+    _fm = lambda r: r["controller"].get("fmax_mhz_mean", float("nan"))
+    mac(f"H{c}DdFmax", mean(_d, _fm) if _d else None, "{:.0f}")
+    mac(f"H{c}FdvFmax", mean(sel("F", cap_name=cap, load=load, arm="DVFS"), _fm), "{:.0f}")
+    mac(f"H{c}DdPnnHi", hi(_d, p99) if _d else None, "{:.2f}")
+    mac(f"H{c}ShedPnnLo", lo(_s, p99) if _s else None, "{:.2f}")
+    mac(f"H{c}ShedPnnHi", hi(_s, p99) if _s else None, "{:.2f}")
+    mac(f"H{c}DdTmHi", hi(_d, tm) if _d else None, "{:.2f}")
+_hall = sel("H")
+mac("HFanOffMaxPct", max((1 - r["controller"].get("fan_on_frac", 1.0)) * 100 for r in _hall) if _hall else None, "{:.0f}")
+mac("HFanOffRuns", sum(1 for r in _hall if r["controller"].get("fan_on_frac", 1.0) < 1.0) if _hall else None, "{:d}")
+_hon = [r for r in sel("H", cap_name="tight", load="med", arm="DVFSDROP") if r["controller"].get("fan_on_frac", 1.0) >= 1.0]
+mac("HaDdGpFanOn", mean(_hon, gp) if _hon else None)
+mac("HaDdFanOnN", len(_hon), "{:d}")
+mac("TableH", ("%\n" + "\n".join(hrows)) if hrows else (PENDING + " \\\\"))
 # ------------------------------------------------------------------ verdict table
 V = []                 # (block, criterion, observed, verdict)
 
@@ -1072,6 +1110,22 @@ for load in ("high", "extreme"):
 V.append(("G", "G1: SHED-QD served p99 under 1\\,s in all runs and goodput at least SHED's",
           "; ".join(g_o) + " ($n=3$+3)" if g_o else PENDING, verdict(all(g_ok) if len(g_ok) == 2 else None, partial=any(g_ok))))
 
+hres = {}
+for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
+    hres[c] = (sel("H", cap_name=cap, load=load, arm="DVFSDROP"), sel("H", cap_name=cap, load=load, arm="SHED"))
+for c, H in (("a", "H1"), ("c", "H2")):
+    d_, s_ = hres[c]
+    V.append(("H", f"{H}: cell ({c}), DVFS+DROP goodput below SHED's (same session)",
+              f"{mean(d_, gp):.1f} vs {mean(s_, gp):.1f}\\,req/s ($n=4$+4)" if d_ and s_ else PENDING,
+              verdict(mean(d_, gp) < mean(s_, gp)) if d_ and s_ else PENDING))
+h3 = [(c, mean(d_, lambda r: r["throughput"]), mean(s_, lambda r: r["throughput"]), mean(d_, tm), mean(s_, tm)) for c, (d_, s_) in hres.items() if d_ and s_]
+V.append(("H", "H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5\\,$^\\circ$C",
+          "; ".join(f"({c}) {x:.1f} vs {y:.1f}\\,req/s, {t1:.2f} vs {t2:.2f}\\,$^\\circ$C" for c, x, y, t1, t2 in h3) if len(h3) == 2 else PENDING,
+          verdict(all(x > y and abs(t1 - t2) <= 0.5 for _, x, y, t1, t2 in h3)) if len(h3) == 2 else PENDING))
+h4 = [(c, HPRED[c], mean(d_, gp)) for c, (d_, s_) in hres.items() if d_]
+V.append(("H", "H4: model prediction for DVFS+DROP within 3\\,req/s of the measured cell mean",
+          "; ".join(f"({c}) predicted {p_:.1f}, measured {m_:.1f}" for c, p_, m_ in h4) if len(h4) == 2 else PENDING,
+          verdict(all(abs(p_ - m_) <= 3 for _, p_, m_ in h4)) if len(h4) == 2 else PENDING))
 vrows = [f"{b} & {c} & {o} & {v} \\\\" for b, c, o, v in V]
 mac("TableVerdicts", "%\n" + "\n".join(vrows))
 cnt = {k: sum(1 for *_, v in V if v.startswith(k)) for k in ("CONFIRMED", "FAILED", "PARTIAL", "NOT")}
@@ -1087,7 +1141,8 @@ PRE = [("E1, E2, E3 (and probe P)", "b26426a", "2026-12-22 00:56:58", ("P", "E3"
        ("E5 to E8", "9f19c95", "2026-12-23 14:05:07", ("E7", "E6", "E8", "E5")),
        ("E9", "85c3896", "2026-12-23 21:51:53", ("E9",)),
        ("F, G", "43296de", "2026-12-23 22:53:01", ("F", "G")),
-       ("E9 replay rerun (harness fix)", "2a65d20", "2026-12-24 00:35:14", ("E9RERUN",))]
+       ("E9 replay rerun (harness fix)", "2a65d20", "2026-12-24 00:35:14", ("E9RERUN",)),
+       ("H", "fd8ca19", "2026-12-25 02:48:53", ("H",))]
 prow = []
 for lab, h, t, blks in PRE:
     if blks == ("E9RERUN",):

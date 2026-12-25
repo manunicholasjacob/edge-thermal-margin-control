@@ -210,3 +210,24 @@ cell (a) per replication 21.05, 21.58, 21.83, 19.51, mean 20.99; cell (c) 16.71,
 If H1 fails (DVFSDROP at least SHED in cell (a)), the paper's guidance for a stable, binding cell changes from
 "reject or drop" to "lower the clock and drop late requests" wherever the clock can be lowered. Every
 outcome is reported.
+
+## Note, 25 Dec 2026, after Block H: timing record and log completeness
+
+**Timing.** The Block H addendum (commit `fd8ca19`) reached the public repository at 2026-12-25 02:48:53
+UTC by GitHub's server-side push event; the commit's own date (02:48:18 UTC) is not used. The Pi runner
+took `~/PI_HEAVY.lock` at 02:50:23 UTC, the campaign log records "H: 16 runs" at 02:50:24 UTC, and the
+first run's `config.json` start time is 02:50:24 UTC. The addendum was public 91 s before the first Block H
+run started.
+
+**Completeness.** Another job left the Pi's disk nearly full from about 00:20 to 03:20 UTC, which covers the
+first ten Block H runs (started 02:50:24 to 03:20:26 UTC). Every Block H run directory was checked with
+`h_complete.py`: `_DONE` present; no zero-length data file; `controller.csv` with at least 181 rows, a
+complete last row and last time at least 179 s; `power.csv` spanning at least 180 s; every latency file
+newline-terminated with a well-formed last row at 175 s or later; the generator wrote every scheduled
+arrival and the tenant received every one (written = scheduled = arrived); served rows plus dropped, shed
+and expired requests within one 500-request queue of arrivals. All 16 runs passed and none was rerun. The
+same check passes on all 84 Block F and G runs. Goodput, completed rate and mean temperature recomputed
+directly from the raw logs agree with `analyze3w.py`.
+
+**Outcome.** H1 to H4 failed (`results/VERDICTS.md`). As registered, the guidance for a binding cap
+changes to "lower the clock and drop late requests" wherever the clock can be lowered.

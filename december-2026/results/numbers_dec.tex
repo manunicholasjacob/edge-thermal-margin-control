@@ -13,7 +13,7 @@
 \newcommand{\ndXstarTight}{1.09}
 \newcommand{\ndXstarShare}{0.48}
 \newcommand{\ndXstarShareTight}{0.36}
-\newcommand{\ndRunsTotal}{408}
+\newcommand{\ndRunsTotal}{424}
 \newcommand{\ndGateFailN}{5}
 \newcommand{\ndGateFailStartLo}{47.95}
 \newcommand{\ndGateFailStartHi}{48.50}
@@ -947,9 +947,70 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndPKcShed}{24.0}
 \newcommand{\ndFcShedPnnHiSixty}{0.50}
 \newcommand{\ndEthreeShedHighPnnHiSixty}{0.40}
+\newcommand{\ndHaDdGpSixty}{26.5}
+\newcommand{\ndHaDdPnnHiSixty}{0.39}
+\newcommand{\ndHaShedGpSixty}{24.4}
+\newcommand{\ndHaShedPnnHiSixty}{0.42}
+\newcommand{\ndHaPermSixty}{0.057}
+\newcommand{\ndHcDdGpSixty}{29.4}
+\newcommand{\ndHcDdPnnHiSixty}{0.39}
+\newcommand{\ndHcShedGpSixty}{27.9}
+\newcommand{\ndHcShedPnnHiSixty}{0.51}
+\newcommand{\ndHcPermSixty}{0.029}
 \newcommand{\ndEthreeAdmMedLastLo}{0.0}
 \newcommand{\ndEthreeAdmMedLastHi}{0.4}
 \newcommand{\ndEthreeShedMedLastLo}{24.4}
+\newcommand{\ndHaDdGp}{26.4}
+\newcommand{\ndHaDdThr}{30.2}
+\newcommand{\ndHaDdTm}{50.43}
+\newcommand{\ndHaDdLost}{15}
+\newcommand{\ndHaDdGpLo}{24.5}
+\newcommand{\ndHaDdGpHi}{28.4}
+\newcommand{\ndHaShedGp}{24.2}
+\newcommand{\ndHaShedThr}{27.2}
+\newcommand{\ndHaShedTm}{50.69}
+\newcommand{\ndHaShedLost}{24}
+\newcommand{\ndHaShedGpLo}{23.3}
+\newcommand{\ndHaShedGpHi}{24.9}
+\newcommand{\ndHaPred}{21.0}
+\newcommand{\ndHaPerm}{0.057}
+\newcommand{\ndHaTdiff}{0.26}
+\newcommand{\ndHaDdFmax}{2177}
+\newcommand{\ndHaFdvFmax}{1916}
+\newcommand{\ndHaDdPnnHi}{0.39}
+\newcommand{\ndHaShedPnnLo}{0.33}
+\newcommand{\ndHaShedPnnHi}{0.43}
+\newcommand{\ndHaDdTmHi}{50.73}
+\newcommand{\ndHcDdGp}{29.9}
+\newcommand{\ndHcDdThr}{37.3}
+\newcommand{\ndHcDdTm}{53.51}
+\newcommand{\ndHcDdLost}{25}
+\newcommand{\ndHcDdGpLo}{28.9}
+\newcommand{\ndHcDdGpHi}{31.1}
+\newcommand{\ndHcShedGp}{21.9}
+\newcommand{\ndHcShedThr}{36.2}
+\newcommand{\ndHcShedTm}{54.09}
+\newcommand{\ndHcShedLost}{26}
+\newcommand{\ndHcShedGpLo}{21.3}
+\newcommand{\ndHcShedGpHi}{22.5}
+\newcommand{\ndHcPred}{15.6}
+\newcommand{\ndHcPerm}{0.029}
+\newcommand{\ndHcTdiff}{0.57}
+\newcommand{\ndHcDdFmax}{2282}
+\newcommand{\ndHcFdvFmax}{1912}
+\newcommand{\ndHcDdPnnHi}{0.38}
+\newcommand{\ndHcShedPnnLo}{3.14}
+\newcommand{\ndHcShedPnnHi}{6.88}
+\newcommand{\ndHcDdTmHi}{53.88}
+\newcommand{\ndHFanOffMaxPct}{27}
+\newcommand{\ndHFanOffRuns}{1}
+\newcommand{\ndHaDdGpFanOn}{25.8}
+\newcommand{\ndHaDdFanOnN}{3}
+\newcommand{\ndTableH}{%
+(a) tight cap, medium & DVFS+DROP & 4 & 26.4 [23.9, 29.0] & 29.5 to 31.1 & 0.35 to 0.39 & 49.62 to 50.73 & 13 to 18 \\
+ & SHED & 4 & 24.2 [23.1, 25.3] & 25.3 to 29.3 & 0.33 to 0.43 & 50.67 to 50.74 & 18 to 29 \\
+(c) primary cap, high & DVFS+DROP & 4 & 29.9 [28.4, 31.5] & 36.7 to 37.7 & 0.37 to 0.38 & 52.91 to 53.88 & 24 to 26 \\
+ & SHED & 4 & 21.9 [21.1, 22.7] & 35.3 to 37.1 & 3.14 to 6.88 & 54.07 to 54.11 & 24 to 28 \\}
 \newcommand{\ndEsixBindCells}{hetero tight high, hetero tight extreme, homo high, homo extreme}
 \newcommand{\ndEsixTieTostFive}{passes}
 \newcommand{\ndEsixTieTostFifteen}{passes}
@@ -991,12 +1052,16 @@ F & F3: cell (c), SHED-NOCAP beats SHED and runs more than 0.5\,$^\circ$C above 
 F & F3: cells (a), (b), SHED-NOCAP sheds under 2\% and lies within UNCAPPED's range & (a) shed 0.8\%, 22.43 vs 21.17 to 22.71; (b) shed 0.8\%, 22.64 vs 21.62 to 22.63; held in: (a) & FAILED \\
 F & F4: DVFS at least SPLIT-DUTY everywhere, below SHED in (a) and (c) & (a) 12.73 vs 0.00 and 24.4; (b) 21.03 vs 15.81 and 21.9; (c) 0.008 vs 0.011 and 27.2; held in: (a), (b) & FAILED \\
 F & F5: arrival rates of SPLIT-DUTY and SHED within 0.5\%; cell (c) goodput within 15\% of E3 & arrival schedules identical by seed (0.00\%); SHED 27.2 vs 28.1; SPLIT-DUTY 0.011 vs 0.002\,req/s, both near zero but outside a relative 15\%; held in: arrivals, SHED & FAILED \\
-G & G1: SHED-QD served p99 under 1\,s in all runs and goodput at least SHED's & high: p99 up to 0.12\,s, 31.6 vs 20.3; extreme: p99 up to 0.12\,s, 33.0 vs 21.4 ($n=3$+3) & CONFIRMED \\}
+G & G1: SHED-QD served p99 under 1\,s in all runs and goodput at least SHED's & high: p99 up to 0.12\,s, 31.6 vs 20.3; extreme: p99 up to 0.12\,s, 33.0 vs 21.4 ($n=3$+3) & CONFIRMED \\
+H & H1: cell (a), DVFS+DROP goodput below SHED's (same session) & 26.4 vs 24.2\,req/s ($n=4$+4) & FAILED \\
+H & H2: cell (c), DVFS+DROP goodput below SHED's (same session) & 29.9 vs 21.9\,req/s ($n=4$+4) & FAILED \\
+H & H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5\,$^\circ$C & (a) 30.2 vs 27.2\,req/s, 50.43 vs 50.69\,$^\circ$C; (c) 37.3 vs 36.2\,req/s, 53.51 vs 54.09\,$^\circ$C & FAILED \\
+H & H4: model prediction for DVFS+DROP within 3\,req/s of the measured cell mean & (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 & FAILED \\}
 \newcommand{\ndVerdictNotDiag}{2}
 \newcommand{\ndVerdictControl}{1}
-\newcommand{\ndVerdictN}{33}
+\newcommand{\ndVerdictN}{37}
 \newcommand{\ndVerdictConfirmed}{12}
-\newcommand{\ndVerdictFailed}{16}
+\newcommand{\ndVerdictFailed}{20}
 \newcommand{\ndVerdictPartial}{0}
 \newcommand{\ndTablePrereg}{%
 E1, E2, E3 (and probe P) & \texttt{b26426a} & 2026-12-22 00:56:58 & 2026-12-22 01:16:26 \\
@@ -1004,7 +1069,8 @@ E4 & \texttt{f72d713} & 2026-12-23 13:59:13 & 2026-12-23 13:59:22 \\
 E5 to E8 & \texttt{9f19c95} & 2026-12-23 14:05:07 & 2026-12-23 16:43:14 \\
 E9 & \texttt{85c3896} & 2026-12-23 21:51:53 & 2026-12-24 00:02:59 \\
 F, G & \texttt{43296de} & 2026-12-23 22:53:01 & 2026-12-24 01:38:43 \\
-E9 replay rerun (harness fix) & \texttt{2a65d20} & 2026-12-24 00:35:14 & 2026-12-24 01:24:14 \\}
+E9 replay rerun (harness fix) & \texttt{2a65d20} & 2026-12-24 00:35:14 & 2026-12-24 01:24:14 \\
+H & \texttt{fd8ca19} & 2026-12-25 02:48:53 & 2026-12-25 02:50:24 \\}
 \newcommand{\ndGateExclChanges}{no verdict}
 \newcommand{\ndLegacyFlips}{no verdict}
 \newcommand{\ndSixtyFlips}{4 verdicts (E9 Duty floor 0.4: confirmed to failed; F F3: failed to confirmed; F F4: failed to confirmed; F F5: failed to confirmed)}

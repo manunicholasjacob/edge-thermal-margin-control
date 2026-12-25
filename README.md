@@ -15,7 +15,7 @@ Internet of Things Journal rejected the original with a bar on revisions.
 
 ## December 2026 results
 
-The December campaign ran 408 gated runs on the same Raspberry Pi 5 in pre-registered blocks. Each block's
+The December campaign ran 424 gated runs on the same Raspberry Pi 5 in pre-registered blocks. Each block's
 design and predictions were pushed before its first run (GitHub's server-side push times, UTC):
 
 | Blocks | Commit | Pushed | First run |
@@ -26,10 +26,11 @@ design and predictions were pushed before its first run (GitHub's server-side pu
 | E9 | `85c3896` | 2026-12-23 21:51:53 | 2026-12-24 00:02:59 |
 | F, G | `43296de` | 2026-12-23 22:53:01 | 2026-12-24 01:38:43 |
 | E9 replay rerun (harness fix) | `2a65d20` | 2026-12-24 00:35:14 | 2026-12-24 01:24:14 |
+| H | `fd8ca19` | 2026-12-25 02:48:53 | 2026-12-25 02:50:24 |
 
 Arm names used below: UNCAPPED (`equal`), SPLIT-DUTY (`admission`, equal split of the feedback budget as
 `cpu.max` quotas), CONVEX-DUTY (`convex`), REPLAY (`matched`), SHED (budget enforced as admitted request
-rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G). Goodput counts requests completed within
+rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (Block H). Goodput counts requests completed within
 2.5 times the tenant's solo median service time, per second, over the controlled window (20 s to 180 s).
 
 - **Enforcement (E3).** At the 53.9 C cap and medium load, SHED served 23.8 req/s within the SLA, SPLIT-DUTY
@@ -40,6 +41,12 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G). Goodput cou
   The pre-registered test that SHED would beat SPLIT-DUTY+DROP by more than its spread failed: the gap is
   mostly queue discipline, not the actuator. A frequency ceiling (DVFS) held the cap without rejecting
   requests and served 12.7 req/s there.
+- **Frequency ceiling with a deadline drop (Block H).** DVFS+DROP served more within the SLA than SHED in
+  both cells: 26.4 against 24.2 req/s at the tight cap and medium load (runs overlap, permutation p = 0.057),
+  29.9 against 21.9 at the primary cap and high load (every run, p = 0.029; 29.4 against 27.9 counted from
+  60 s). All four Block H predictions failed, including that DVFS+DROP would stay below SHED. As registered,
+  the guidance for a binding cap becomes: lower the clock and drop late requests where the clock can be
+  lowered; otherwise reject or drop.
 - **Rate sizing (Block G).** With three identical tenants, SHED left multi-second tails; adding a
   queueing-delay test (SHED-QD) kept every worst-tenant p99 at 0.12 s and raised goodput from 20.3 to 31.6
   req/s at high load.
@@ -86,17 +93,23 @@ Every prediction and its verdict, generated from the data (`december-2026/result
 | F | F4: DVFS at least SPLIT-DUTY everywhere, below SHED in (a) and (c) | (a) 12.73 vs 0.00 and 24.4; (b) 21.03 vs 15.81 and 21.9; (c) 0.008 vs 0.011 and 27.2; held in: (a), (b) | FAILED |
 | F | F5: arrival rates of SPLIT-DUTY and SHED within 0.5%; cell (c) goodput within 15% of E3 | arrival schedules identical by seed (0.00%); SHED 27.2 vs 28.1; SPLIT-DUTY 0.011 vs 0.002 req/s, both near zero but outside a relative 15%; held in: arrivals, SHED | FAILED |
 | G | G1: SHED-QD served p99 under 1 s in all runs and goodput at least SHED's | high: p99 up to 0.12 s, 31.6 vs 20.3; extreme: p99 up to 0.12 s, 33.0 vs 21.4 (n=3+3) | CONFIRMED |
+| H | H1: cell (a), DVFS+DROP goodput below SHED's (same session) | 26.4 vs 24.2 req/s (n=4+4) | FAILED |
+| H | H2: cell (c), DVFS+DROP goodput below SHED's (same session) | 29.9 vs 21.9 req/s (n=4+4) | FAILED |
+| H | H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5 C | (a) 30.2 vs 27.2 req/s, 50.43 vs 50.69 C; (c) 37.3 vs 36.2 req/s, 53.51 vs 54.09 C | FAILED |
+| H | H4: model prediction for DVFS+DROP within 3 req/s of the measured cell mean | (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 | FAILED |
 
 Harness note: the two E9 REPLAY runs of replication 1 failed before starting because the harness looked for
 the replayed run under the wrong name; they were rerun unchanged after a note pushed in `2a65d20`.
 
-Data and analysis (`december-2026/`): `results/logs_dec2026.tgz` (per-request and per-second logs of all
-408 runs, calibration, campaign log), `results/all_results3w.json` (windowed per-run analysis,
+Data and analysis (`december-2026/`): `results/logs_dec2026.tgz` (per-request and per-second logs of the
+first 408 runs, calibration, campaign log), `results/logs_H.tgz` (the 16 Block H runs; extract next to the
+first archive), `results/all_results3w.json` (windowed per-run analysis,
 `analyze3w.py`), `results/model_dec.json` (queueing-model check, `model_dec.py`), `results/numbers_dec.tex`
 (every December number in the manuscript, `fill_dec.py`). To regenerate:
 
 ```bash
 tar xzf december-2026/results/logs_dec2026.tgz -C /tmp/dec   # logs/, calib.json, e1_profiles.json
+tar xzf december-2026/results/logs_H.tgz -C /tmp/dec         # logs/H_* (Block H)
 python december-2026/analyze3w.py --root /tmp/dec --out all_results3w.json
 python december-2026/model_dec.py /tmp/dec all_results3w.json model_dec.json
 python december-2026/fill_dec.py all_results3w.json /tmp/dec/calib.json /tmp/dec/e1_profiles.json model_dec.json numbers_dec.tex

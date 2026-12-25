@@ -38,3 +38,7 @@ C/R/S: CONVEX-DUTY, REPLAY, SPLIT-DUTY. Grading is strict: a criterion that fail
 | F | F4: DVFS at least SPLIT-DUTY everywhere, below SHED in (a) and (c) | (a) 12.73 vs 0.00 and 24.4; (b) 21.03 vs 15.81 and 21.9; (c) 0.008 vs 0.011 and 27.2; held in: (a), (b) | FAILED |
 | F | F5: arrival rates of SPLIT-DUTY and SHED within 0.5%; cell (c) goodput within 15% of E3 | arrival schedules identical by seed (0.00%); SHED 27.2 vs 28.1; SPLIT-DUTY 0.011 vs 0.002 req/s, both near zero but outside a relative 15%; held in: arrivals, SHED | FAILED |
 | G | G1: SHED-QD served p99 under 1 s in all runs and goodput at least SHED's | high: p99 up to 0.12 s, 31.6 vs 20.3; extreme: p99 up to 0.12 s, 33.0 vs 21.4 (n=3+3) | CONFIRMED |
+| H | H1: cell (a), DVFS+DROP goodput below SHED's (same session) | 26.4 vs 24.2 req/s (n=4+4) | FAILED |
+| H | H2: cell (c), DVFS+DROP goodput below SHED's (same session) | 29.9 vs 21.9 req/s (n=4+4) | FAILED |
+| H | H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5 C | (a) 30.2 vs 27.2 req/s, 50.43 vs 50.69 C; (c) 37.3 vs 36.2 req/s, 53.51 vs 54.09 C | FAILED |
+| H | H4: model prediction for DVFS+DROP within 3 req/s of the measured cell mean | (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 | FAILED |
