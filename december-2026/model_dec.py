@@ -155,8 +155,10 @@ def main():
             own = mode in ("free", "shed")
             work = service_samples(d if own else ref, i, m)
             if mode == "dvfs":
-                # DVFS runs record stretched service; remove the stretch with the logged ceiling
-                work = service_samples(ref, i, m)
+                # DVFS admits the whole stream, so its unthrottled reference is the same-seed UNCAPPED run
+                # (the SHED run sheds a quarter of arrivals and understates co-located interference)
+                unc = ref.replace("_SHED_", "_UNCAPPED_")
+                work = service_samples(unc if os.path.exists(f"{unc}/_DONE") else ref, i, m)
             g = simulate(cfg["rates"][m], work, solo, cfg["duration"], mode, duty=duty[i],
                          admit=admit[i], fmax=fmax, period=cfg.get("period", 100000) / 1e6,
                          drop=(arm == "SPLITDUTYDROP"), seed=1000 * cfg["rep"] + i)

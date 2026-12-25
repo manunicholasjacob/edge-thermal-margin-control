@@ -540,28 +540,28 @@
   "total": 29.074137931034485
  },
  "F_hetero_primary_high_DVFS_r1": {
-  "t0_mnv2": 0.26875,
-  "t1_resnet18": 0.1125,
-  "t2_squeezenet": 0.65625,
-  "total": 1.0375
- },
- "F_hetero_primary_high_DVFS_r2": {
-  "t0_mnv2": 0.1875,
-  "t1_resnet18": 0.41875,
-  "t2_squeezenet": 0.0,
-  "total": 0.60625
- },
- "F_hetero_primary_high_DVFS_r3": {
-  "t0_mnv2": 0.08125,
+  "t0_mnv2": 0.0,
   "t1_resnet18": 0.0,
   "t2_squeezenet": 0.0,
-  "total": 0.08125
+  "total": 0.0
+ },
+ "F_hetero_primary_high_DVFS_r2": {
+  "t0_mnv2": 0.0,
+  "t1_resnet18": 0.0,
+  "t2_squeezenet": 0.0,
+  "total": 0.0
+ },
+ "F_hetero_primary_high_DVFS_r3": {
+  "t0_mnv2": 0.0,
+  "t1_resnet18": 0.0,
+  "t2_squeezenet": 0.0,
+  "total": 0.0
  },
  "F_hetero_primary_high_DVFS_r4": {
   "t0_mnv2": 0.0,
-  "t1_resnet18": 0.05625,
+  "t1_resnet18": 0.0,
   "t2_squeezenet": 0.0,
-  "total": 0.05625
+  "total": 0.0
  },
  "F_hetero_primary_high_SHEDNOCAP_r1": {
   "t0_mnv2": 8.50625,
@@ -684,28 +684,28 @@
   "total": 0.2
  },
  "F_hetero_primary_med_DVFS_r1": {
-  "t0_mnv2": 9.225,
-  "t1_resnet18": 2.14375,
-  "t2_squeezenet": 9.64375,
-  "total": 21.0125
+  "t0_mnv2": 9.34375,
+  "t1_resnet18": 2.15,
+  "t2_squeezenet": 9.7,
+  "total": 21.193749999999998
  },
  "F_hetero_primary_med_DVFS_r2": {
-  "t0_mnv2": 9.10625,
-  "t1_resnet18": 2.65625,
-  "t2_squeezenet": 9.7125,
-  "total": 21.475
+  "t0_mnv2": 9.08125,
+  "t1_resnet18": 2.6125,
+  "t2_squeezenet": 9.63125,
+  "total": 21.325
  },
  "F_hetero_primary_med_DVFS_r3": {
-  "t0_mnv2": 9.2,
+  "t0_mnv2": 9.20625,
   "t1_resnet18": 2.34375,
-  "t2_squeezenet": 10.25625,
-  "total": 21.799999999999997
+  "t2_squeezenet": 10.3875,
+  "total": 21.9375
  },
  "F_hetero_primary_med_DVFS_r4": {
-  "t0_mnv2": 9.11875,
-  "t1_resnet18": 2.5625,
-  "t2_squeezenet": 9.86875,
-  "total": 21.55
+  "t0_mnv2": 9.3625,
+  "t1_resnet18": 2.59375,
+  "t2_squeezenet": 10.2375,
+  "total": 22.19375
  },
  "F_hetero_primary_med_SHEDNOCAP_r1": {
   "t0_mnv2": 9.925,
@@ -828,28 +828,28 @@
   "total": 22.98125
  },
  "F_hetero_tight_med_DVFS_r1": {
-  "t0_mnv2": 6.48125,
-  "t1_resnet18": 1.275,
-  "t2_squeezenet": 6.925,
-  "total": 14.68125
+  "t0_mnv2": 5.175,
+  "t1_resnet18": 0.975,
+  "t2_squeezenet": 4.43125,
+  "total": 10.58125
  },
  "F_hetero_tight_med_DVFS_r2": {
-  "t0_mnv2": 6.6875,
-  "t1_resnet18": 1.8125,
-  "t2_squeezenet": 6.9,
-  "total": 15.4
+  "t0_mnv2": 5.0875,
+  "t1_resnet18": 1.36875,
+  "t2_squeezenet": 4.25625,
+  "total": 10.7125
  },
  "F_hetero_tight_med_DVFS_r3": {
-  "t0_mnv2": 6.63125,
-  "t1_resnet18": 1.49375,
-  "t2_squeezenet": 8.05625,
-  "total": 16.18125
+  "t0_mnv2": 5.08125,
+  "t1_resnet18": 1.05625,
+  "t2_squeezenet": 5.93125,
+  "total": 12.06875
  },
  "F_hetero_tight_med_DVFS_r4": {
-  "t0_mnv2": 5.95625,
-  "t1_resnet18": 1.89375,
-  "t2_squeezenet": 6.2875,
-  "total": 14.1375
+  "t0_mnv2": 3.94375,
+  "t1_resnet18": 1.475,
+  "t2_squeezenet": 3.55625,
+  "total": 8.975
  },
  "F_hetero_tight_med_SHEDNOCAP_r1": {
   "t0_mnv2": 9.7875,

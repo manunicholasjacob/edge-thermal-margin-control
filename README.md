@@ -8,7 +8,7 @@ When It Hurts").
 
 **Status, 24 December 2026:** a revised manuscript is in preparation; it is not under review. The
 December 2026 campaign (blocks E1 to E9, F and G in `december-2026/`) is complete; its results are
-summarized below and its data are in `december-2026/results/`. Earlier history: rejected by IEEE
+summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives this campaign. Earlier history: rejected by IEEE
 Transactions on Mobile Computing (21 Dec 2026); desk-rejected by IEEE TSUSC on scope (10 Oct 2026);
 an earlier, shorter version was desk-rejected by IEEE Embedded Systems Letters (3 Sep 2026); the IEEE
 Internet of Things Journal rejected the original with a bar on revisions.
@@ -49,7 +49,7 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G). Goodput cou
 - **Budget (E2).** At high load integral feedback, not the calibrated law, set the budget; at medium load
   the evidence is mixed.
 
-Every prediction and its verdict, generated from the data (`december-2026/results/VERDICTS.md`). Grading is strict: a criterion that failed in any registered cell is FAILED.
+Every prediction and its verdict, generated from the data (`december-2026/results/VERDICTS.md`). Grading is strict: a criterion that failed in any registered cell is FAILED; non-binding cells are NOT DIAGNOSTIC or CONTROL.
 
 | Block | Prediction (abridged) | Observed | Verdict |
 |---|---|---|---|
@@ -72,12 +72,12 @@ Every prediction and its verdict, generated from the data (`december-2026/result
 | E6 | Where the cap binds, SHED's goodput exceeds SPLIT-DUTY's | 25.8 vs 0.0; 26.7 vs 0.0; 25.2 vs 0.0; 24.6 vs 0.0 (4 binding cells by the rule in the caption, n=3 each) | CONFIRMED |
 | E6 | Where the cap binds, SHED's served p99 under 1 s | 6 of 12 SHED runs; held in the two heterogeneous tight-cap cells; homogeneous high and extreme 2.5 to 29.7 s (in-process generator) | FAILED |
 | E6 | Where the cap binds, mean temperatures within 0.5 C | 4 of 4 cells | CONFIRMED |
-| E6 | On-off arrivals, medium load: SHED and SPLIT-DUTY tie (margin set in analysis) | 16.9 vs 16.9 req/s; TOST at 5, 10, 15% margins: passes, passes, passes (n=3+3) | CONFIRMED |
-| E7 | Profile A: SHED-CONVEX beats SHED by more than SHED's spread | 17.4 vs 17.5; SHED late budget 3.00 to 3.00 of 3 (n=4+4) | FAILED; NOT DIAGNOSTIC |
-| E7 | Profile B: SHED-CONVEX beats SHED by more than SHED's spread | 11.7 vs 12.4; SHED late budget 2.60 to 3.00 of 3 (n=4+4) | FAILED; NOT DIAGNOSTIC |
+| E6 | On-off arrivals, medium load: SHED and SPLIT-DUTY tie (margin set in analysis) | 16.9 vs 16.9 req/s; TOST at 5, 10, 15% margins: passes, passes, passes; every run at the three-core budget ceiling (n=3+3) | CONTROL (cap did not bind) |
+| E7 | Profile A: SHED-CONVEX beats SHED by more than SHED's spread | 17.4 vs 17.5; SHED late budget 3.00 to 3.00 of 3 (n=4+4) | NOT DIAGNOSTIC (criterion not met) |
+| E7 | Profile B: SHED-CONVEX beats SHED by more than SHED's spread | 11.7 vs 12.4; SHED late budget 2.60 to 3.00 of 3 (n=4+4) | NOT DIAGNOSTIC (criterion not met) |
 | E8 | SPLIT-DUTY p99 at 600 s at least twice its 180 s value | 132 to 137 s vs E3 mean 50 s and own first 180 s 46, 51 s (n=2) | CONFIRMED |
 | E8 | SHED p99 at 600 s within 25% of its 180 s value | 0.45 and 0.95 s; against the E3 mean 0.42 s: 1 of 2 runs; against each run's own first 180 s (1.09, 0.46 s): 2 of 2 (in-process generator) | FAILED |
-| E9 | Duty floor 0.4: light tenant reaches 80% of its offered rate (profile A) | 2.36 of 2.92 req/s (n=4) | CONFIRMED |
+| E9 | Duty floor 0.4: light tenant reaches 80% of its offered rate (profile A; graded on the cell mean) | 2.36 of 2.92 req/s, cell mean 80.9%; per run 75.7, 78.7, 83.4, 85.7% (2 of 4 at or above 80%); against realized arrivals 78.7% (n=4) | CONFIRMED |
 | E9 | CONVEX-DUTY with floor within SPLIT-DUTY's max-min range, not above it | A: 12.7 vs 14.8 to 16.6; B: 11.0 vs 10.4 to 11.9; held in: B | FAILED |
 | F | F1: cell (a), SHED beats SPLIT-DUTY+DROP by more than its spread, temperatures within 0.5 C | 24.4 vs 20.3 req/s; 50.69 vs 50.65 C (n=4+4) | FAILED |
 | F | F2: SPLIT-DUTY+DROP at least SPLIT-DUTY in every cell | (a) 20.3 vs 0.0; (b) 29.1 vs 15.8; (c) 26.6 vs 0.0 | CONFIRMED |

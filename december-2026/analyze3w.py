@@ -37,12 +37,13 @@ def kv(path):
     return out
 
 
-LEGACY = [False]   # --legacy: analyze3.py's window ([20, dur+5) s, divided by dur-20) for the robustness check
+LEGACY = [False]
+START = [20.0]     # --start: first second of the window (sensitivity check with 60)   # --legacy: analyze3.py's window ([20, dur+5) s, divided by dur-20) for the robustness check
 
 
 def tenant(path, solo_med, dur, rate_intended):
     rows = list(csv.DictReader(open(path)))
-    lo, hi = 20.0, float(dur)
+    lo, hi = START[0], float(dur)
     if LEGACY[0]:
         hi = float(dur) + 5.0
     win = [r for r in rows if lo <= float(r["t_s"]) < hi]
@@ -51,7 +52,7 @@ def tenant(path, solo_med, dur, rate_intended):
     svc = np.array([float(r["service_ms"]) for r in win])
     m = kv(path + ".meta")
     g = kv(path + ".gen")
-    span = float(dur) - 20.0
+    span = float(dur) - lo
     run_len = dur + 5.0
     arrived = m.get("arrived")
     lost = m.get("dropped", 0) + m.get("shed", 0)
@@ -76,6 +77,8 @@ def tenant(path, solo_med, dur, rate_intended):
         met = int((lat <= k * solo_med).sum()) if len(lat) else 0
         o[f"goodput_{name}"] = met / span
         o[f"viol_{name}"] = 1.0 - met / max(len(lat) + lost_win, 1)
+    last = [float(r["latency_ms"]) for r in rows if float(dur) - 40.0 <= float(r["t_s"]) < float(dur)]
+    o["goodput_last40"] = sum(1 for x in last if x <= SLA["tight"] * solo_med) / 40.0
     o["goodput_k"] = {str(k): (int((lat <= k * solo_med).sum()) / span if len(lat) else 0.0) for k in K_GRID}
     for key in ("recv_lag_ms_mean", "recv_lag_ms_p99"):
         if key in m:
@@ -138,8 +141,10 @@ def main():
     ap.add_argument("--root", default=os.path.expanduser("~/thermal3"))
     ap.add_argument("--out")
     ap.add_argument("--legacy", action="store_true")
+    ap.add_argument("--start", type=float, default=20.0)
     a = ap.parse_args()
     LEGACY[0] = a.legacy
+    START[0] = a.start
     calib = json.load(open(f"{a.root}/calib.json"))
     res = {}
     for d in sorted(glob.glob(f"{a.root}/logs/*/")):
@@ -157,6 +162,7 @@ def main():
             r[f"goodput_{name}"] = sum(t[f"goodput_{name}"] for t in ts)
             r[f"viol_{name}"] = float(np.mean([t[f"viol_{name}"] for t in ts]))
         r["goodput_k"] = {k: sum(t["goodput_k"][k] for t in ts) for k in ts[0]["goodput_k"]}
+        r["goodput_last40"] = sum(t["goodput_last40"] for t in ts)
         r["p99_worst_ms"] = max(t["p99_ms"] or 0 for t in ts)
         r["p99_180_worst_ms"] = max(t["p99_180_ms"] or 0 for t in ts)
         r["throughput"] = sum(t["throughput"] for t in ts)

@@ -24,12 +24,15 @@
 \newcommand{\ndArrBiasHi}{2.2}
 \newcommand{\ndColocMean}{1.20}
 \newcommand{\ndTableRho}{%
-medium, primary cap & 35.7 & 0.76 & 1.68 & 0.89 & 1.07 & 0.1 to 3.2 \\
-high, primary cap & 50.0 & 1.07 & 1.50 & 1.40 & 1.68 & 12.9 to 18.2 \\
+medium, primary cap (E3) & 35.7 & 0.76 & 1.47 & 1.02 & 1.23 & 1.8 to 3.2 \\
+medium, primary cap (E2, F) & 35.7 & 0.76 & 2.42 & 0.62 & 0.75 & 0.1 to 2.0 \\
+high, primary cap & 50.0 & 1.07 & 1.43 & 1.46 & 1.76 & 16.5 to 18.2 \\
 extreme, primary cap & 71.4 & 1.52 & 1.46 & 2.06 & 2.48 & 37.6 to 38.6 \\
 medium, tight cap & 35.7 & 0.76 & 1.20 & 1.25 & 1.51 & 8.8 to 10.6 \\
 high, tight cap & 50.0 & 1.07 & 1.21 & 1.74 & 2.09 & 21.5 to 23.1 \\
 extreme, tight cap & 71.4 & 1.52 & 1.18 & 2.54 & 3.05 & 40.8 to 44.9 \\}
+\newcommand{\ndEthreeAdmMedGrowLo}{1.8}
+\newcommand{\ndEthreeAdmMedGrowHi}{3.2}
 \newcommand{\ndRhoMedUnc}{0.76}
 \newcommand{\ndRhoHighUnc}{1.07}
 \newcommand{\ndColocLo}{1.19}
@@ -47,7 +50,7 @@ extreme, tight cap & 71.4 & 1.52 & 1.18 & 2.54 & 3.05 & 40.8 to 44.9 \\}
 \newcommand{\ndModelN}{156}
 \newcommand{\ndModelMAE}{0.6}
 \newcommand{\ndModelCorr}{1.00}
-\newcommand{\ndModelWorst}{F\_hetero\_tight\_med\_DVFS\_r4 (14.1 vs 10.5), E6\_homo\_poisson\_extreme\_shed\_r1 (35.7 vs 33.1), G\_homo\_primary\_high\_SHED\_r1 (14.4 vs 16.9)}
+\newcommand{\ndModelWorst}{E6\_homo\_poisson\_extreme\_shed\_r1 (35.7 vs 33.1), G\_homo\_primary\_high\_SHED\_r1 (14.4 vs 16.9), F\_hetero\_tight\_med\_DVFS\_r1 (10.6 vs 13.0)}
 \newcommand{\ndEthreeShedMedGp}{23.8}
 \newcommand{\ndEthreeShedMedPnn}{0.74}
 \newcommand{\ndEthreeShedMedTm}{53.96}
@@ -111,8 +114,8 @@ medium & SHED & 4 & 23.8 [22.7, 24.9] & 32.0 [31.0, 33.0] & 32.0 to 34.0 & 0.67 
  & UNCAPPED & 4 & 22.2 [21.7, 22.6] & 33.5 [33.2, 33.8] & 35.3 to 35.7 & 0.77 to 1.00 & 54.67 to 54.76 & 64 to 68 & 0 \\
 \addlinespace[2pt]
 high & SHED & 4 & 28.1 [27.7, 28.5] & 31.7 [31.4, 32.1] & 31.5 to 32.3 & 0.39 to 0.44 & 53.91 to 53.94 & 32 to 34 & 33 to 34 \\
- & SPLIT-DUTY & 4 & 0.0 [-0.0, 0.0] & 0.0 [-0.1, 0.1] & 31.4 to 32.6 & 46.41 to 55.02 & 53.94 to 54.00 & 20 to 28 & 17 to 21 \\
- & UNCAPPED & 4 & 0.1 [-0.1, 0.3] & 0.6 [-0.2, 1.5] & 46.8 to 47.0 & 12.28 to 14.94 & 58.00 to 58.20 & 100 & 0 \\
+ & SPLIT-DUTY & 4 & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.1] & 31.4 to 32.6 & 46.41 to 55.02 & 53.94 to 54.00 & 20 to 28 & 17 to 21 \\
+ & UNCAPPED & 4 & 0.1 [0.0, 0.3] & 0.6 [0.0, 1.5] & 46.8 to 47.0 & 12.28 to 14.94 & 58.00 to 58.20 & 100 & 0 \\
 \addlinespace[2pt]
 extreme & SHED & 4 & 30.3 [29.5, 31.0] & 31.8 [31.3, 32.3] & 31.4 to 32.1 & 0.36 to 0.43 & 53.91 to 53.94 & 28 to 30 & 53 to 54 \\
  & SPLIT-DUTY & 4 & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & 31.4 to 32.4 & 81.11 to 91.21 & 53.97 to 54.02 & 26 to 30 & 40 to 42 \\
@@ -186,12 +189,12 @@ hetero, tight cap, extreme & SHED & 3 & 26.7 [25.5, 27.9] & 0.29 to 0.30 & 50.68
  & UNCAPPED & 3 & 0.0 [0.0, 0.0] & 50.96 to 58.72 & 57.25 to 57.76 & 100 & 20 to 21 \\
 \addlinespace[2pt]
 homogeneous, medium & SHED & 3 & 20.9 [17.3, 24.4] & 0.52 to 0.72 & 53.16 to 53.88 & 10 to 36 & 0 to 3 \\
- & SPLIT-DUTY & 3 & 14.3 [-11.0, 39.6] & 0.53 to 11.97 & 52.97 to 53.97 & 6 to 19 & 0 \\
+ & SPLIT-DUTY & 3 & 14.3 [0.0, 39.6] & 0.53 to 11.97 & 52.97 to 53.97 & 6 to 19 & 0 \\
 \addlinespace[2pt]
 homogeneous, high & SHED & 3 & 25.2 [12.1, 38.4] & 2.54 to 9.52 & 53.91 to 54.09 & 27 to 41 & 28 to 33 \\
  & SPLIT-DUTY & 3 & 0.0 [0.0, 0.0] & 35.47 to 39.50 & 53.93 to 54.05 & 26 to 32 & 10 to 13 \\
 \addlinespace[2pt]
-homogeneous, extreme & SHED & 3 & 24.6 [-12.2, 61.5] & 3.72 to 29.67 & 53.90 to 54.19 & 28 to 49 & 46 to 52 \\
+homogeneous, extreme & SHED & 3 & 24.6 [0.0, 61.5] & 3.72 to 29.67 & 53.90 to 54.19 & 28 to 49 & 46 to 52 \\
  & SPLIT-DUTY & 3 & 0.0 [0.0, 0.0] & 37.43 to 40.00 & 53.98 to 54.01 & 26 to 27 & 40 to 41 \\
 \addlinespace[2pt]
 on-off, medium & SHED & 3 & 16.9 [16.4, 17.3] & 0.61 to 0.92 & 49.34 to 50.73 & 0 & 0 \\
@@ -643,29 +646,29 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
 \newcommand{\ndFcDvfsGain}{-0.0}
 \newcommand{\ndFcDvfsGainPermP}{1.000}
 \newcommand{\ndTableF}{%
-(a) tight cap, medium & UNCAPPED & 4 & 21.9 [20.8, 23.0] & 35.4 to 35.9 & 0.81 to 1.08 & 52.46 to 53.69 & 94 to 100 & 0 \\
- & SPLIT-DUTY & 4 & 0.0 [0.0, 0.0] & 24.9 to 27.2 & 41.09 to 47.36 & 50.68 to 50.71 & 20 to 26 & 7 to 12 \\
- & SPLIT-DUTY+DROP & 4 & 20.3 [16.3, 24.3] & 26.0 to 28.9 & 0.43 to 0.48 & 50.62 to 50.69 & 26 to 32 & 20 to 27 \\
- & SHED & 4 & 24.4 [23.3, 25.4] & 25.0 to 27.9 & 0.32 to 0.36 & 50.67 to 50.70 & 31 to 34 & 22 to 31 \\
- & SHED-NOCAP & 4 & 22.4 [21.8, 23.1] & 35.1 to 35.6 & 0.58 to 0.67 & 52.53 to 53.88 & 93 to 100 & 1 \\
- & DVFS & 4 & 12.7 [10.1, 15.3] & 35.4 to 35.8 & 1.23 to 2.28 & 50.68 to 50.71 & 28 to 39 & 0 \\
+(a) tight cap, medium & UNCAPPED & 4 & 21.9 [20.8, 23.0] & 32.9 to 33.7 & 20.5 to 22.1 & 35.4 to 35.9 & 0.81 to 1.08 & 52.46 to 53.69 & 3.30 to 4.40 & 0 & n/a \\
+ & SPLIT-DUTY & 4 & 0.0 [0.0, 0.0] & 0.0 & 0.0 & 24.9 to 27.2 & 41.09 to 47.36 & 50.68 to 50.71 & 0.55 & 7 to 12 & 0 of 4 \\
+ & SPLIT-DUTY+DROP & 4 & 20.3 [16.3, 24.3] & 26.0 to 28.9 & 18.7 to 24.6 & 26.0 to 28.9 & 0.43 to 0.48 & 50.62 to 50.69 & 0.55 to 1.10 & 20 to 27 & 0 of 4 \\
+ & SHED & 4 & 24.4 [23.3, 25.4] & 25.0 to 27.9 & 24.4 to 25.2 & 25.0 to 27.9 & 0.32 to 0.36 & 50.67 to 50.70 & 1.10 & 22 to 31 & 0 of 4 \\
+ & SHED-NOCAP & 4 & 22.4 [21.8, 23.1] & 33.0 to 33.6 & 20.2 to 22.4 & 35.1 to 35.6 & 0.58 to 0.67 & 52.53 to 53.88 & 3.85 to 4.40 & 1 & n/a \\
+ & DVFS & 4 & 12.7 [10.1, 15.3] & 23.8 to 29.7 & 6.3 to 13.6 & 35.4 to 35.8 & 1.23 to 2.28 & 50.68 to 50.71 & 0.55 to 1.10 & 0 & 0 of 4 \\
 \addlinespace[2pt]
-(b) primary cap, medium & UNCAPPED & 4 & 22.1 [21.3, 22.9] & 35.4 to 35.9 & 0.82 to 1.04 & 53.22 to 54.16 & 12 to 47 & 0 \\
- & SPLIT-DUTY & 4 & 15.8 [8.3, 23.3] & 34.0 to 35.4 & 1.07 to 9.40 & 53.16 to 54.01 & 14 to 33 & 0 \\
- & SPLIT-DUTY+DROP & 4 & 29.1 [28.8, 29.4] & 31.2 to 31.6 & 0.35 to 0.35 & 52.39 to 52.96 & 0 to 6 & 12 \\
- & SHED & 4 & 21.9 [21.2, 22.6] & 35.2 to 35.9 & 0.81 to 1.08 & 53.06 to 53.78 & 11 to 37 & 0 to 1 \\
- & SHED-NOCAP & 4 & 22.6 [22.3, 22.9] & 35.1 to 35.6 & 0.60 to 0.65 & 52.48 to 53.21 & 1 to 15 & 1 \\
- & DVFS & 4 & 21.0 [20.4, 21.7] & 35.4 to 35.9 & 0.86 to 1.12 & 53.02 to 53.53 & 10 to 24 & 0 \\
+(b) primary cap, medium & UNCAPPED & 4 & 22.1 [21.3, 22.9] & 33.0 to 33.7 & 20.8 to 22.4 & 35.4 to 35.9 & 0.82 to 1.04 & 53.22 to 54.16 & 0.65 to 1.75 & 0 & n/a \\
+ & SPLIT-DUTY & 4 & 15.8 [8.3, 23.3] & 16.8 to 33.2 & 0.0 to 22.1 & 34.0 to 35.4 & 1.07 to 9.40 & 53.16 to 54.01 & 0.65 to 1.20 & 0 & 1 of 4 \\
+ & SPLIT-DUTY+DROP & 4 & 29.1 [28.8, 29.4] & 31.2 to 31.6 & 28.1 to 29.9 & 31.2 to 31.6 & 0.35 to 0.35 & 52.39 to 52.96 & -0.45 to 0.65 & 12 & 4 of 4 \\
+ & SHED & 4 & 21.9 [21.2, 22.6] & 32.8 to 33.7 & 20.5 to 23.0 & 35.2 to 35.9 & 0.81 to 1.08 & 53.06 to 53.78 & 0.65 to 1.20 & 0 to 1 & 1 of 4 \\
+ & SHED-NOCAP & 4 & 22.6 [22.3, 22.9] & 33.2 to 33.7 & 21.8 to 22.8 & 35.1 to 35.6 & 0.60 to 0.65 & 52.48 to 53.21 & 0.10 to 1.20 & 1 & n/a \\
+ & DVFS & 4 & 21.0 [20.4, 21.7] & 32.3 to 33.3 & 17.9 to 21.4 & 35.4 to 35.9 & 0.86 to 1.12 & 53.02 to 53.53 & 0.65 & 0 & 2 of 4 \\
 \addlinespace[2pt]
-(c) primary cap, high & UNCAPPED & 4 & 0.1 [-0.1, 0.2] & 46.5 to 47.0 & 14.72 to 16.66 & 57.27 to 58.09 & 97 to 100 & 0 \\
- & SPLIT-DUTY & 4 & 0.0 [-0.0, 0.0] & 33.9 to 36.8 & 35.82 to 46.48 & 54.00 to 54.06 & 26 to 34 & 11 to 16 \\
- & SPLIT-DUTY+DROP & 4 & 26.6 [21.9, 31.3] & 34.1 to 37.6 & 0.38 to 0.45 & 53.48 to 54.03 & 21 to 39 & 25 to 31 \\
- & SHED & 4 & 27.2 [26.1, 28.4] & 32.8 to 35.2 & 0.43 to 3.83 & 53.91 to 53.98 & 30 to 37 & 28 to 32 \\
- & SHED-NOCAP & 4 & 19.2 [18.4, 20.1] & 41.9 to 42.0 & 0.63 to 0.69 & 55.72 to 56.53 & 85 to 98 & 16 to 16 \\
- & DVFS & 4 & 0.0 [-0.0, 0.0] & 42.1 to 43.1 & 24.59 to 30.06 & 53.94 to 53.97 & 22 to 27 & 2 to 3 \\}
+(c) primary cap, high & UNCAPPED & 4 & 0.1 [0.0, 0.2] & 0.0 to 0.8 & 0.0 & 46.5 to 47.0 & 14.72 to 16.66 & 57.27 to 58.09 & 5.05 to 5.60 & 0 & n/a \\
+ & SPLIT-DUTY & 4 & 0.0 [0.0, 0.0] & 0.0 to 0.2 & 0.0 & 33.9 to 36.8 & 35.82 to 46.48 & 54.00 to 54.06 & 0.65 & 11 to 16 & 0 of 4 \\
+ & SPLIT-DUTY+DROP & 4 & 26.6 [21.9, 31.3] & 34.1 to 37.6 & 20.4 to 27.1 & 34.1 to 37.6 & 0.38 to 0.45 & 53.48 to 54.03 & 1.20 & 25 to 31 & 0 of 4 \\
+ & SHED & 4 & 27.2 [26.1, 28.4] & 31.7 to 32.8 & 28.6 to 29.2 & 32.8 to 35.2 & 0.43 to 3.83 & 53.91 to 53.98 & 1.20 to 1.75 & 28 to 32 & 0 of 4 \\
+ & SHED-NOCAP & 4 & 19.2 [18.4, 20.1] & 37.8 to 38.0 & 19.3 to 21.2 & 41.9 to 42.0 & 0.63 to 0.69 & 55.72 to 56.53 & 3.40 to 4.50 & 16 to 16 & n/a \\
+ & DVFS & 4 & 0.0 [0.0, 0.0] & 0.0 to 0.2 & 0.0 & 42.1 to 43.1 & 24.59 to 30.06 & 53.94 to 53.97 & 0.65 & 2 to 3 & 0 of 4 \\}
 \newcommand{\ndTableFdecomp}{%
 (a) tight cap, medium & -1.9 [-2.8, -1.0] & +20.3 [+16.3, +24.3] & +4.1 [+0.3, +7.9] & +12.7 [+10.1, +15.3] \\
-(b) primary cap, medium & n/a$^\ddagger$ & +13.3 [+5.6, +21.0] & n/a$^\ddagger$ & +5.2 [-2.7, +13.1] \\
+(b) primary cap, medium & n/a$^\ddagger$ & n/a$^\ddagger$ & n/a$^\ddagger$ & n/a$^\ddagger$ \\
 (c) primary cap, high & -8.0 [-9.3, -6.7] & +26.6 [+21.9, +31.2] & +0.7 [-4.2, +5.5] & 0.0 [0.0, 0.0] \\}
 \newcommand{\ndFArrDiffMax}{0.00}
 \newcommand{\ndFGenLatePnnMax}{5.0}
@@ -879,17 +882,17 @@ extreme & SHED & 3 & 21.4 [6.4, 36.3] & 9.69 to 30.47 & 54.02 to 54.46 & 39 to 5
 \newcommand{\ndEnineBCvxTm}{53.66}
 \newcommand{\ndEnineBAdmTm}{53.12}
 \newcommand{\ndTableModelArms}{%
-DVFS & out-of-sample & 12 & 10 & 1.28 & +1.28 & 3.64 \\
+DVFS & out-of-sample & 12 & 8 & 1.39 & -0.76 & 2.43 \\
 SPLIT-DUTY & out-of-sample & 41 & 12 & 0.93 & -0.13 & 2.15 \\
 SPLIT-DUTY+DROP & out-of-sample & 12 & 12 & 1.02 & -0.89 & 1.99 \\
 SHED & consistency & 47 & 47 & 0.80 & +0.42 & 2.64 \\
 SHED-NOCAP & consistency & 12 & 12 & 0.69 & +0.69 & 1.23 \\
 UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
-\newcommand{\ndModelOosN}{34}
-\newcommand{\ndModelOosMAE}{1.07}
-\newcommand{\ndModelOosMax}{3.64}
-\newcommand{\ndModelDvfsBias}{+1.08}
-\newcommand{\ndModelDvfsOver}{12}
+\newcommand{\ndModelOosN}{32}
+\newcommand{\ndModelOosMAE}{1.08}
+\newcommand{\ndModelOosMax}{2.43}
+\newcommand{\ndModelDvfsBias}{-0.76}
+\newcommand{\ndModelDvfsOver}{4}
 \newcommand{\ndModelDvfsN}{12}
 \newcommand{\ndXsetMedShare}{0.56}
 \newcommand{\ndXsetHighShare}{0.48}
@@ -912,9 +915,48 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndFluidMnvBoundHi}{45}
 \newcommand{\ndFluidMnvPnnLo}{40}
 \newcommand{\ndFluidMnvPnnHi}{40}
+\newcommand{\ndKMatchFSentence}{In Block F the ranking depends on $k$: in cell (a) SPLIT-DUTY+DROP reaches SHED's mean goodput from $k = 4$ and DVFS from $k = 6$, and in cell (c) SPLIT-DUTY+DROP reaches it from $k = 3$.}
+\newcommand{\ndKCrossDropA}{4}
+\newcommand{\ndKCrossDvfsA}{6}
+\newcommand{\ndKCrossDropC}{3}
+\newcommand{\ndFaDvfsGpKSix}{26.8}
+\newcommand{\ndFaDvfsGpKTen}{31.9}
+\newcommand{\ndFaShedGpKSix}{26.6}
+\newcommand{\ndFaShedGpKTen}{26.6}
+\newcommand{\ndFaDropGpKSix}{27.5}
+\newcommand{\ndFaDropGpKTen}{27.5}
+\newcommand{\ndFcDvfsGpKSix}{0.1}
+\newcommand{\ndFcDvfsGpKTen}{0.2}
+\newcommand{\ndFcShedGpKSix}{32.3}
+\newcommand{\ndFcShedGpKTen}{32.4}
+\newcommand{\ndFcDropGpKSix}{35.5}
+\newcommand{\ndFcDropGpKTen}{35.5}
+\newcommand{\ndTablePK}{%
+(a) & UNCAPPED & 23.8 & 21.9 & +1.8 \\
+ & SHED & 23.1 & 24.4 & -1.3 \\
+ & DVFS & 14.9 & 12.7 & +2.2 \\
+(b) & UNCAPPED & 23.9 & 22.1 & +1.8 \\
+ & SHED & 23.7 & 21.9 & +1.8 \\
+ & DVFS & 22.9 & 21.0 & +1.9 \\
+(c) & UNCAPPED & 0.1 & 0.1 & +0.1 \\
+ & SHED & 24.0 & 27.2 & -3.2 \\
+ & DVFS & 0.1 & 0.0 & +0.1 \\}
+\newcommand{\ndPKaDvfs}{14.9}
+\newcommand{\ndPKaShed}{23.1}
+\newcommand{\ndPKcDvfs}{0.1}
+\newcommand{\ndPKcShed}{24.0}
+\newcommand{\ndFcShedPnnHiSixty}{0.50}
+\newcommand{\ndEthreeShedHighPnnHiSixty}{0.40}
+\newcommand{\ndEthreeAdmMedLastLo}{0.0}
+\newcommand{\ndEthreeAdmMedLastHi}{0.4}
+\newcommand{\ndEthreeShedMedLastLo}{24.4}
 \newcommand{\ndEsixBindCells}{hetero tight high, hetero tight extreme, homo high, homo extreme}
 \newcommand{\ndEsixTieTostFive}{passes}
 \newcommand{\ndEsixTieTostFifteen}{passes}
+\newcommand{\ndEnineLightPctMean}{80.9}
+\newcommand{\ndEnineLightPctList}{75.7, 78.7, 83.4, 85.7}
+\newcommand{\ndEnineLightRunsAbove}{2}
+\newcommand{\ndEnineLightPctArrMean}{78.7}
 \newcommand{\ndEnineReplayNote}{}
 \newcommand{\ndTableVerdicts}{%
 E1 & CONVEX-DUTY beats REPLAY and SPLIT-DUTY by more than REPLAY's spread, both profiles, both caps & C/R/S means: pA: 12.3/10.2/14.8; pB: 10.3/8.5/10.7; tA: 4.2/3.0/10.2; tB: 2.3/1.3/6.3 ($n=4$ each); 0 of 4 cells & FAILED \\
@@ -936,12 +978,12 @@ E5 & As E4's 10\,ms arm: CONVEX-DUTY at least SPLIT-DUTY in profile A, both caps
 E6 & Where the cap binds, SHED's goodput exceeds SPLIT-DUTY's & 25.8 vs 0.0; 26.7 vs 0.0; 25.2 vs 0.0; 24.6 vs 0.0 (4 binding cells by the rule in the caption, $n=3$ each) & CONFIRMED \\
 E6 & Where the cap binds, SHED's served p99 under 1\,s & 6 of 12 SHED runs; held in the two heterogeneous tight-cap cells; homogeneous high and extreme 2.5 to 29.7\,s (in-process generator) & FAILED \\
 E6 & Where the cap binds, mean temperatures within 0.5\,$^\circ$C & 4 of 4 cells & CONFIRMED \\
-E6 & On-off arrivals, medium load: SHED and SPLIT-DUTY tie (margin set in analysis) & 16.9 vs 16.9\,req/s; TOST at 5, 10, 15\% margins: passes, passes, passes ($n=3$+3) & CONFIRMED \\
-E7 & Profile A: SHED-CONVEX beats SHED by more than SHED's spread & 17.4 vs 17.5; SHED late budget 3.00 to 3.00 of 3 ($n=4$+4) & FAILED; NOT DIAGNOSTIC \\
-E7 & Profile B: SHED-CONVEX beats SHED by more than SHED's spread & 11.7 vs 12.4; SHED late budget 2.60 to 3.00 of 3 ($n=4$+4) & FAILED; NOT DIAGNOSTIC \\
+E6 & On-off arrivals, medium load: SHED and SPLIT-DUTY tie (margin set in analysis) & 16.9 vs 16.9\,req/s; TOST at 5, 10, 15\% margins: passes, passes, passes; every run at the three-core budget ceiling ($n=3$+3) & CONTROL (cap did not bind) \\
+E7 & Profile A: SHED-CONVEX beats SHED by more than SHED's spread & 17.4 vs 17.5; SHED late budget 3.00 to 3.00 of 3 ($n=4$+4) & NOT DIAGNOSTIC (criterion not met) \\
+E7 & Profile B: SHED-CONVEX beats SHED by more than SHED's spread & 11.7 vs 12.4; SHED late budget 2.60 to 3.00 of 3 ($n=4$+4) & NOT DIAGNOSTIC (criterion not met) \\
 E8 & SPLIT-DUTY p99 at 600\,s at least twice its 180\,s value & 132 to 137\,s vs E3 mean 50\,s and own first 180\,s 46, 51\,s ($n=2$) & CONFIRMED \\
 E8 & SHED p99 at 600\,s within 25\% of its 180\,s value & 0.45 and 0.95\,s; against the E3 mean 0.42\,s: 1 of 2 runs; against each run's own first 180\,s (1.09, 0.46\,s): 2 of 2 (in-process generator) & FAILED \\
-E9 & Duty floor 0.4: light tenant reaches 80\% of its offered rate (profile A) & 2.36 of 2.92\,req/s ($n=4$) & CONFIRMED \\
+E9 & Duty floor 0.4: light tenant reaches 80\% of its offered rate (profile A; graded on the cell mean) & 2.36 of 2.92\,req/s, cell mean 80.9\%; per run 75.7, 78.7, 83.4, 85.7\% (2 of 4 at or above 80\%); against realized arrivals 78.7\% ($n=4$) & CONFIRMED \\
 E9 & CONVEX-DUTY with floor within SPLIT-DUTY's max-min range, not above it & A: 12.7 vs 14.8 to 16.6; B: 11.0 vs 10.4 to 11.9; held in: B & FAILED \\
 F & F1: cell (a), SHED beats SPLIT-DUTY+DROP by more than its spread, temperatures within 0.5\,$^\circ$C & 24.4 vs 20.3\,req/s; 50.69 vs 50.65\,$^\circ$C ($n=4$+4) & FAILED \\
 F & F2: SPLIT-DUTY+DROP at least SPLIT-DUTY in every cell & (a) 20.3 vs 0.0; (b) 29.1 vs 15.8; (c) 26.6 vs 0.0 & CONFIRMED \\
@@ -950,9 +992,11 @@ F & F3: cells (a), (b), SHED-NOCAP sheds under 2\% and lies within UNCAPPED's ra
 F & F4: DVFS at least SPLIT-DUTY everywhere, below SHED in (a) and (c) & (a) 12.73 vs 0.00 and 24.4; (b) 21.03 vs 15.81 and 21.9; (c) 0.008 vs 0.011 and 27.2; held in: (a), (b) & FAILED \\
 F & F5: arrival rates of SPLIT-DUTY and SHED within 0.5\%; cell (c) goodput within 15\% of E3 & arrival schedules identical by seed (0.00\%); SHED 27.2 vs 28.1; SPLIT-DUTY 0.011 vs 0.002\,req/s, both near zero but outside a relative 15\%; held in: arrivals, SHED & FAILED \\
 G & G1: SHED-QD served p99 under 1\,s in all runs and goodput at least SHED's & high: p99 up to 0.12\,s, 31.6 vs 20.3; extreme: p99 up to 0.12\,s, 33.0 vs 21.4 ($n=3$+3) & CONFIRMED \\}
+\newcommand{\ndVerdictNotDiag}{2}
+\newcommand{\ndVerdictControl}{1}
 \newcommand{\ndVerdictN}{33}
-\newcommand{\ndVerdictConfirmed}{13}
-\newcommand{\ndVerdictFailed}{18}
+\newcommand{\ndVerdictConfirmed}{12}
+\newcommand{\ndVerdictFailed}{16}
 \newcommand{\ndVerdictPartial}{0}
 \newcommand{\ndTablePrereg}{%
 E1, E2, E3 (and probe P) & \texttt{b26426a} & 2026-12-22 00:56:58 & 2026-12-22 01:16:26 \\
@@ -963,3 +1007,4 @@ F, G & \texttt{43296de} & 2026-12-23 22:53:01 & 2026-12-24 01:38:43 \\
 E9 replay rerun (harness fix) & \texttt{2a65d20} & 2026-12-24 00:35:14 & 2026-12-24 01:24:14 \\}
 \newcommand{\ndGateExclChanges}{no verdict}
 \newcommand{\ndLegacyFlips}{no verdict}
+\newcommand{\ndSixtyFlips}{4 verdicts (E9 Duty floor 0.4: confirmed to failed; F F3: failed to confirmed; F F4: failed to confirmed; F F5: failed to confirmed)}

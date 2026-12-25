@@ -166,8 +166,11 @@ def cell(rs, f, d=1):
         return PENDING
     v = vals(rs, f)
     a, b = boot_ci(v)
+    a = max(a, 0.0)
+    z = 0.5 * 10 ** -d
     s = f"{{:.{d}f}}"
-    return f"{s.format(np.mean(v))} [{s.format(a)}, {s.format(b)}]"
+    u = lambda x: s.format(0.0) if abs(x) < z else s.format(x)
+    return f"{u(np.mean(v))} [{u(a)}, {u(b)}]"
 
 
 def rng_s(rs, f, d=1):
@@ -227,17 +230,19 @@ CFMEAN = [float(np.mean(_cfs)) if _cfs else None]
 mac("ColocMean", CFMEAN[0], "{:.2f}")
 rho_rows = []
 cap_total = sum(coloc.values()) if all(coloc.values()) else None
-for cap_name, load, label in (("primary", "med", "medium, primary cap"), ("primary", "high", "high, primary cap"),
+for cap_name, load, label in (("primary", "med", "medium, primary cap (E3)"), ("primary", "medE2F", "medium, primary cap (E2, F)"), ("primary", "high", "high, primary cap"),
                               ("primary", "extreme", "extreme, primary cap"), ("tight", "med", "medium, tight cap"),
                               ("tight", "high", "high, tight cap"), ("tight", "extreme", "extreme, tight cap")):
-    frac = {"med": 0.5, "high": 0.7, "extreme": 1.0}[load]
+    frac = {"med": 0.5, "medE2F": 0.5, "high": 0.7, "extreme": 1.0}[load]
     offered = frac * solo_total
     demand = frac * 3          # solo core-units: each tenant offered frac of its solo rate
     rs = []
     if cap_name == "primary":
-        rs = sel("E3", load=load, mode="admission") + sel("E2", load=load, seed_factor=1.0, ki=0.05) + \
-             sel("F", cap_name="primary", load=load, arm="SPLITDUTY")
-        if load == "extreme":
+        if load == "med":
+            rs = sel("E3", load="med", mode="admission")
+        elif load == "medE2F":
+            rs = sel("E2", load="med", seed_factor=1.0, ki=0.05) + sel("F", cap_name="primary", load="med", arm="SPLITDUTY")
+        else:
             rs = sel("E3", load=load, mode="admission")
     else:
         rs = sel("E6", cap_name="tight", load=load, mode="admission", mix="hetero") + \
@@ -250,6 +255,8 @@ for cap_name, load, label in (("primary", "med", "medium, primary cap"), ("prima
                     f"{fmt(demand * cfm / xb if xb and cfm else None, '{:.2f}')} & "
                     f"{(f'{min(grow):.1f} to {max(grow):.1f}' if grow else PENDING)} \\\\")
 mac("TableRho", "%\n" + "\n".join(rho_rows))
+e3m = sel("E3", load="med", mode="admission")
+mac("EthreeAdmMedGrowLo", lo(e3m, lambda r: r["arr_rate"] - r["throughput"])); mac("EthreeAdmMedGrowHi", hi(e3m, lambda r: r["arr_rate"] - r["throughput"]))
 mac("RhoMedUnc", 0.5 * solo_total / cap_total if cap_total else None, "{:.2f}")
 mac("RhoHighUnc", 0.7 * solo_total / cap_total if cap_total else None, "{:.2f}")
 
@@ -600,9 +607,12 @@ for c, cap, load, lab in FCELL:
         mac(f"F{c}{A}Gp", mean(rs, gp)); mac(f"F{c}{A}Tm", mean(rs, tm), "{:.2f}")
         mac(f"F{c}{A}Pnn", mean(rs, p99), "{:.2f}"); mac(f"F{c}{A}Lost", mean(rs, lost), "{:.0f}")
         mac(f"F{c}{A}Exc", mean(rs, exc), "{:.0f}")
-        rows.append(f"{lab if arm == 'UNCAPPED' else ''} & {FLAB[arm]} & {len(rs)} & {cell(rs, gp)} & "
+        atceil = sum(1 for r in rs if bud(r) >= 2.99) if arm not in ("UNCAPPED", "SHEDNOCAP") else None
+        rows.append(f"{lab if arm == 'UNCAPPED' else ''} & {FLAB[arm]} & {len(rs)} & {cell(rs, gp)} & {rng_s(rs, gpl)} & "
+                    f"{rng_s(rs, lambda r: r['goodput_last40'])} & "
                     f"{rng_s(rs, lambda r: r['throughput'])} & {rng_s(rs, p99, 2)} & {rng_s(rs, tm, 2)} & "
-                    f"{rng_s(rs, exc, 0)} & {rng_s(rs, lost, 0)} \\\\")
+                    f"{rng_s(rs, lambda r: r['controller']['T_minus_cap_p95'], 2)} & "
+                    f"{rng_s(rs, lost, 0)} & {('n/a' if atceil is None else f'{atceil} of {len(rs)}')} \\\\")
     rows.append("\\addlinespace[2pt]")
 
     def diff(a, b, c=c):
@@ -619,7 +629,7 @@ for c, cap, load, lab in FCELL:
     s1, v1 = diff("SHEDNOCAP", "SHED"); s2, v2 = diff("SPLITDUTYDROP", "SPLITDUTY"); s3, v3 = diff("SHED", "SPLITDUTYDROP")
     s4, v4 = diff("DVFS", "SPLITDUTY")
     if c == "b":
-        s1 = s3 = "n/a$^\\ddagger$"
+        s1 = s2 = s3 = s4 = "n/a$^\\ddagger$"
     drows.append(f"{lab} & {s1} & {s2} & {s3} & {s4} \\\\")
     for nm, v in (("CapCost", v1), ("QueueCost", v2), ("ActCost", v3), ("DvfsGain", v4)):
         mac(f"F{c}{nm}", v[0] if v else None)
@@ -714,7 +724,7 @@ if oos_inf:
     mac("ModelOosN", len(oos_inf), "{:d}"); mac("ModelOosMAE", float(np.mean(np.abs(e))), "{:.2f}")
     mac("ModelOosMax", float(np.max(np.abs(e))), "{:.2f}")
 dv_e = [MODEL[k]["total"] - R[k]["goodput_tight"] for k in MODEL if k in R and (R[k]["config"].get("arm") == "DVFS")]
-mac("ModelDvfsBias", float(np.mean(dv_e)) if dv_e else None, "{:+.2f}")
+mac("ModelDvfsBias", float(np.mean([e for e, k in zip(dv_e, [k for k in MODEL if k in R and R[k]["config"].get("arm") == "DVFS"]) if max(MODEL[k]["total"], R[k]["goodput_tight"]) >= 0.5])) if dv_e else None, "{:+.2f}")
 mac("ModelDvfsOver", sum(1 for x in dv_e if x > 0), "{:d}"); mac("ModelDvfsN", len(dv_e), "{:d}")
 
 # settled shares and the two co-location factors
@@ -746,6 +756,51 @@ if e3a:
     mp_ = [ten(r, "mnv2")["p99_ms"] / 1000 for r in e3a]
     mac("FluidMnvBoundLo", min(mb), "{:.0f}"); mac("FluidMnvBoundHi", max(mb), "{:.0f}")
     mac("FluidMnvPnnLo", min(mp_), "{:.0f}"); mac("FluidMnvPnnHi", max(mp_), "{:.0f}")
+# Block F ranking against the SLA multiplier
+def kcross(cap, load, a1, a2):
+    A_, B_ = sel("F", cap_name=cap, load=load, arm=a1), sel("F", cap_name=cap, load=load, arm=a2)
+    for k in kgrid:
+        if A_ and B_ and np.mean([r["goodput_k"][k] for r in A_]) >= np.mean([r["goodput_k"][k] for r in B_]):
+            return k.rstrip("0").rstrip(".")
+    return None
+kd_a, kv_a, kd_c = kcross("tight", "med", "SPLITDUTYDROP", "SHED"), kcross("tight", "med", "DVFS", "SHED"), kcross("primary", "high", "SPLITDUTYDROP", "SHED")
+mac("KMatchFSentence", "In Block F the ranking depends on $k$: in cell (a) SPLIT-DUTY+DROP reaches SHED's mean goodput from "
+    f"$k = {kd_a}$ and DVFS from $k = {kv_a}$, and in cell (c) SPLIT-DUTY+DROP reaches it from $k = {kd_c}$.")
+mac("KCrossDropA", kd_a or "none"); mac("KCrossDvfsA", kv_a or "none"); mac("KCrossDropC", kd_c or "none")
+for cap, load, c in (("tight", "med", "a"), ("primary", "high", "c")):
+    for arm, A in (("DVFS", "Dvfs"), ("SHED", "Shed"), ("SPLITDUTYDROP", "Drop")):
+        rs = sel("F", cap_name=cap, load=load, arm=arm)
+        for k, kn in (("6.0", "Six"), ("10.0", "Ten")):
+            mac(f"F{c}{A}GpK{kn}", mean(rs, lambda r: r["goodput_k"][k]))
+# closed-form M/G/1 estimate (pk_dec.py)
+import os as _os2
+PKF = sys.argv[4].replace("model_dec", "pk_dec")
+if _os2.path.exists(PKF):
+    PK = json.load(open(PKF))
+    prow = []
+    for c, cap, load, lab in (("a", "tight", "med", "(a)"), ("b", "primary", "med", "(b)"), ("c", "primary", "high", "(c)")):
+        for arm in ("UNCAPPED", "SHED", "DVFS"):
+            rs = [r for r in sel("F", cap_name=cap, load=load, arm=arm) if r["config"]["run_id"] in PK]
+            if rs:
+                pe = np.mean([PK[r["config"]["run_id"]] for r in rs]); me = mean(rs, gp)
+                prow.append(f"{lab if arm == 'UNCAPPED' else ''} & {FLAB[arm]} & {pe:.1f} & {me:.1f} & {pe - me:+.1f} \\\\")
+    mac("TablePK", "%\n" + "\n".join(prow))
+    for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
+        for arm, A in (("DVFS", "Dvfs"), ("SHED", "Shed")):
+            rs = [r for r in sel("F", cap_name=cap, load=load, arm=arm) if r["config"]["run_id"] in PK]
+            mac(f"PK{c}{A}", float(np.mean([PK[r["config"]["run_id"]] for r in rs])) if rs else None)
+# sensitivity: window from 60 s
+F60 = sys.argv[1].replace("all_results3w.json", "all_results3w_from60.json")
+if _os2.path.exists(F60):
+    R60 = json.load(open(F60))
+    rs = [R60[r["config"]["run_id"]] for r in sel("F", cap_name="primary", load="high", arm="SHED")]
+    mac("FcShedPnnHiSixty", max(r["p99_worst_ms"] for r in rs) / 1000 if rs else None, "{:.2f}")
+    rs3 = [R60[r["config"]["run_id"]] for r in sel("E3", load="high", mode="shed")]
+    mac("EthreeShedHighPnnHiSixty", max(r["p99_worst_ms"] for r in rs3) / 1000 if rs3 else None, "{:.2f}")
+# time to collapse for SPLIT-DUTY at medium load (E3): last-40 s goodput
+mac("EthreeAdmMedLastLo", lo(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
+mac("EthreeAdmMedLastHi", hi(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
+mac("EthreeShedMedLastLo", lo(sel("E3", load="med", mode="shed"), lambda r: r["goodput_last40"]))
 # ------------------------------------------------------------------ verdict table
 V = []                 # (block, criterion, observed, verdict)
 
@@ -907,8 +962,8 @@ eq5 = tost(vals(s, gp), vals(a, gp), 0.05)[0] if s and a else None
 eq15 = tost(vals(s, gp), vals(a, gp), 0.15)[0] if s and a else None
 mac("EsixTieTostFive", "passes" if eq5 else "fails"); mac("EsixTieTostFifteen", "passes" if eq15 else "fails")
 V.append(("E6", "On-off arrivals, medium load: SHED and SPLIT-DUTY tie (margin set in analysis)",
-          f"{fmt(mean(s, gp))} vs {fmt(mean(a, gp))}\\,req/s; TOST at 5, 10, 15\\% margins: {'passes' if eq5 else 'fails'}, {'passes' if eqv else 'fails'}, {'passes' if eq15 else 'fails'} ($n=3$+3)",
-          verdict(eqv)))
+          f"{fmt(mean(s, gp))} vs {fmt(mean(a, gp))}\\,req/s; TOST at 5, 10, 15\\% margins: {'passes' if eq5 else 'fails'}, {'passes' if eqv else 'fails'}, {'passes' if eq15 else 'fails'}; every run at the three-core budget ceiling ($n=3$+3)",
+          "CONTROL (cap did not bind)"))
 # E7
 for prof, Pn in (("profA", "A"), ("profB", "B")):
     sc, sh = sel("E7", profile=prof, mode="shedconvex"), sel("E7", profile=prof, mode="shed")
@@ -916,7 +971,7 @@ for prof, Pn in (("profA", "A"), ("profB", "B")):
         ok = mean(sc, gp) - mean(sh, gp) > spread(sh)
         V.append(("E7", f"Profile {Pn}: SHED-CONVEX beats SHED by more than SHED's spread",
                   f"{mean(sc, gp):.1f} vs {mean(sh, gp):.1f}; SHED late budget {lo(sh, bud):.2f} to {hi(sh, bud):.2f} of 3 ($n=4$+4)",
-                  "FAILED; NOT DIAGNOSTIC" if not ok else "CONFIRMED"))
+                  "NOT DIAGNOSTIC (criterion not met)" if not ok else "CONFIRMED"))
 # E8
 a8 = sel("E8", mode="admission"); s8 = sel("E8", mode="shed")
 p180 = lambda r: r.get("p99_180_worst_ms", r["p99_worst_ms"]) / 1000
@@ -935,8 +990,15 @@ V.append(("E8", "SHED p99 at 600\\,s within 25\\% of its 180\\,s value",
 e9c = sel("E9", profile="profA", mode="convex")
 if e9c:
     g = mean(e9c, lambda r: ten(r, "mnv2")["goodput_tight"]); off = e9c[0]["config"]["rates"]["mnv2"]
-    V.append(("E9", "Duty floor 0.4: light tenant reaches 80\\% of its offered rate (profile A)",
-              f"{g:.2f} of {off:.2f}\\,req/s ($n=4$)", verdict(g >= 0.8 * off)))
+    per = [ten(r, "mnv2")["goodput_tight"] / off * 100 for r in e9c]
+    per_arr = [ten(r, "mnv2")["goodput_tight"] / ten(r, "mnv2")["arr_rate"] * 100 for r in e9c]
+    mac("EnineLightPctMean", float(np.mean(per)), "{:.1f}")
+    mac("EnineLightPctList", ", ".join(f"{x:.1f}" for x in sorted(per)))
+    mac("EnineLightRunsAbove", sum(1 for x in per if x >= 80), "{:d}")
+    mac("EnineLightPctArrMean", float(np.mean(per_arr)), "{:.1f}")
+    V.append(("E9", "Duty floor 0.4: light tenant reaches 80\\% of its offered rate (profile A; graded on the cell mean)",
+              f"{g:.2f} of {off:.2f}\\,req/s, cell mean {np.mean(per):.1f}\\%; per run {', '.join(f'{x:.1f}' for x in sorted(per))}\\% "
+              f"({sum(1 for x in per if x >= 80)} of {len(per)} at or above 80\\%); against realized arrivals {np.mean(per_arr):.1f}\\% ($n=4$)", verdict(g >= 0.8 * off)))
 else:
     V.append(("E9", "Duty floor 0.4: light tenant reaches 80\\% of its offered rate", PENDING, PENDING))
 nrep = [len(sel("E9", profile=pf, mode="matched")) for pf in ("profA", "profB")]
@@ -1013,6 +1075,8 @@ V.append(("G", "G1: SHED-QD served p99 under 1\\,s in all runs and goodput at le
 vrows = [f"{b} & {c} & {o} & {v} \\\\" for b, c, o, v in V]
 mac("TableVerdicts", "%\n" + "\n".join(vrows))
 cnt = {k: sum(1 for *_, v in V if v.startswith(k)) for k in ("CONFIRMED", "FAILED", "PARTIAL", "NOT")}
+mac("VerdictNotDiag", cnt["NOT"], "{:d}")
+mac("VerdictControl", sum(1 for *_, v in V if v.startswith("CONTROL")), "{:d}")
 mac("VerdictN", len(V), "{:d}")
 mac("VerdictConfirmed", cnt["CONFIRMED"], "{:d}"); mac("VerdictFailed", cnt["FAILED"], "{:d}")
 mac("VerdictPartial", cnt["PARTIAL"], "{:d}")

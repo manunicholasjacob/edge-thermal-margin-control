@@ -15,6 +15,7 @@ import json, os, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 
 R = json.load(open(sys.argv[1]))
@@ -192,6 +193,7 @@ for j, (cap, load, lab) in enumerate(fcells):
 for a in ax.flat:
     a.axvline(2.5, ls=":", color="k", lw=0.7); a.set_xscale("log")
     a.set_xticks([1.5, 2.5, 4, 6, 10]); a.set_xticklabels(["1.5", "2.5", "4", "6", "10"])
+    a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 for a in ax[1]:
     a.set_xlabel("SLA multiplier k")
 ax[0, 0].set_ylabel("goodput (req/s)"); ax[1, 0].set_ylabel("goodput (req/s)")
