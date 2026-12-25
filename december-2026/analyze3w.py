@@ -91,7 +91,7 @@ def tenant(path, solo_med, dur, rate_intended):
 
 def controller(path, t_cap):
     rows = list(csv.DictReader(open(path)))
-    after = [r for r in rows if float(r["t_s"]) >= 20]
+    after = [r for r in rows if float(r["t_s"]) >= START[0]]     # temperature fields follow --start
     T = np.array([float(r["T_c"]) for r in after])
     late = [float(r["budget"]) for r in rows if float(r["t_s"]) >= 60]
     o = {"T_mean": float(T.mean()), "T_max": float(T.max()),

@@ -167,6 +167,33 @@ def main():
         out[rid] = res
     json.dump(out, open(OUT, "w"), indent=1)
     print(len(out), "runs modelled ->", OUT)
+    # Block H after the runs: DVFS+DROP with its own frequency trace, work from the same-seed Block F
+    # UNCAPPED run (the registered reference) and from the same-session, same-seed SHED run
+    outh = {}
+    for rid, r in sorted(R.items()):
+        cfg = r["config"]
+        if cfg["block"] != "H" or cfg["arm"] != "DVFSDROP":
+            continue
+        d = f"{ROOT}/logs/{rid}"
+        models = cfg["models"]
+        _, _, fmax = ctrl_trace(d, len(models))
+        refs = {"unc": f"{ROOT}/logs/" + rid.replace("H_", "F_", 1).replace("_DVFSDROP_", "_UNCAPPED_"),
+                "shed": f"{ROOT}/logs/" + rid.replace("_DVFSDROP_", "_SHED_")}
+        res = {}
+        for key, ref in refs.items():
+            if not os.path.exists(f"{ref}/_DONE"):
+                continue
+            tot = 0.0
+            for i, m in enumerate(models):
+                solo = CAL["models"][m]["solo_med_ms"] / 1000
+                tot += simulate(cfg["rates"][m], service_samples(ref, i, m), solo, cfg["duration"], "dvfs",
+                                fmax=fmax, drop=True, seed=1000 * cfg["rep"] + i)
+            res[key] = tot
+        outh[rid] = res
+    if outh:
+        oh = OUT[:-5] + "_H.json" if OUT.endswith(".json") else OUT + "_H"
+        json.dump(outh, open(oh, "w"), indent=1)
+        print(len(outh), "Block H runs re-modelled ->", oh)
 
 
 if __name__ == "__main__":

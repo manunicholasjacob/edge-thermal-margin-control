@@ -231,3 +231,12 @@ directly from the raw logs agree with `analyze3w.py`.
 
 **Outcome.** H1 to H4 failed (`results/VERDICTS.md`). As registered, the guidance for a binding cap
 changes to "lower the clock and drop late requests" wherever the clock can be lowered.
+
+## Note, 25 Dec 2026, after the fourth review: guidance adopted for Block H
+
+The Block H addendum registered a full change of guidance for a stable, binding cell, to "lower the clock
+and drop late requests", if H1 failed. H1 failed on the full-window means, but from 60 s the paired
+differences between DVFS+DROP and SHED have intervals that include zero, and the ranking reverses at SLA
+multipliers of 2 or below. The manuscript therefore adopts a weaker form: near k = 2.5, and where the clock
+can be lowered, a frequency ceiling with a deadline drop is at least as good a choice as rejection. The
+registered text above is unchanged.

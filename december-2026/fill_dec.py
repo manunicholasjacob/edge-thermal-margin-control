@@ -304,7 +304,7 @@ else:
         mac(nm, None)
 
 # ------------------------------------------------------------------ E3 enforcement table
-ARMLAB = {"equal": "UNCAPPED", "admission": "SPLIT-DUTY", "shed": "SHED", "convex": "CONVEX-DUTY",
+ARMLAB = {"equal": "UNCAPPED", "admission": "SPLIT-DUTY", "shed": "SHED", "convex": "CONVEX-DUTY", "DVFSDROP": "DVFS+DROP",
           "matched": "REPLAY", "shedconvex": "SHED-CONVEX"}
 rows = []
 for load, L in (("med", "Med"), ("high", "High"), ("extreme", "Ext")):
@@ -330,7 +330,14 @@ for load, L in (("med", "Med"), ("high", "High"), ("extreme", "Ext")):
     mac(f"EthreeShedMetServed{L}", mean(s, lambda r: r["goodput_tight"] / r["throughput"] * 100), "{:.0f}")
 bind = [r for l in ("high", "extreme") for r in sel("E3", load=l, mode="shed")]
 mac("EthreeShedBindGpLo", lo(bind, gp)); mac("EthreeShedBindGpHi", hi(bind, gp))
-mac("AbsShedLo", lo(bind, gp), "{:.0f}"); mac("AbsShedHi", hi(bind, gp), "{:.0f}")
+_absb = bind + sel("F", cap_name="primary", load="high", arm="SHED") + sel("H", cap_name="primary", load="high", arm="SHED")
+mac("AbsShedLo", lo(_absb, gp), "{:.0f}"); mac("AbsShedHi", hi(_absb, gp), "{:.0f}")
+mac("AbsShedLostLo", lo(_absb, lost), "{:.0f}"); mac("AbsShedLostHi", hi(_absb, lost), "{:.0f}")
+_alld = [r for r in R.values() if r["config"]["block"] != "P" and r["config"].get("start_temp_c") is not None]
+mac("StartTmin", min(r["config"]["start_temp_c"] for r in _alld), "{:.1f}")
+mac("StartTmax", max(r["config"]["start_temp_c"] for r in _alld), "{:.1f}")
+mac("StartBelowIdleN", sum(1 for r in _alld if r["config"]["start_temp_c"] < CAL["idle_temp_c"] - 2), "{:d}")
+mac("RunsBlocks", len(_alld) if all(r["config"].get("start_temp_c") is not None for r in R.values() if r["config"]["block"] != "P") else None, "{:d}")
 bind_a = [r for l in ("high", "extreme") for r in sel("E3", load=l, mode="admission")]
 mac("EthreeAdmBindPnnLo", lo(bind_a, p99), "{:.0f}"); mac("EthreeAdmBindPnnHi", hi(bind_a, p99), "{:.0f}")
 mac("EthreeAdmBindGpHi", hi(bind_a, gp), "{:.2f}")
@@ -400,12 +407,12 @@ mac("EthreeAdmHighPnnMean", mean(sel("E3", load="high", mode="admission"), p99),
 rows = []
 def energy_rows(block, kwlist):
     for lab, kw, arms in kwlist:
-        unc = sel(block, **kw, **({"mode": "equal"} if block != "F" else {"arm": "UNCAPPED"}))
+        unc = sel(block, **kw, **({"mode": "equal"} if block not in ("F", "H") else {"arm": "UNCAPPED"}))
         uw = mean(unc, lambda r: r["power_w"]) if unc and all("power_w" in r for r in unc) else None
         ue = mean(unc, lambda r: r["energy_per_served_j"]) if uw else None
         first = True
         for arm in arms:
-            rs = sel(block, **kw, **({"mode": arm} if block != "F" else {"arm": arm}))
+            rs = sel(block, **kw, **({"mode": arm} if block not in ("F", "H") else {"arm": arm}))
             rs = [r for r in rs if "power_w" in r]
             if not rs:
                 continue
@@ -419,7 +426,7 @@ def energy_rows(block, kwlist):
             name = ARMLAB.get(arm, arm.replace("SPLITDUTYDROP", "SPLIT-DUTY+DROP").replace("SPLITDUTY", "SPLIT-DUTY")
                               .replace("SHEDNOCAP", "SHED-NOCAP"))
             rows.append(f"{lab if first else ''} & {name} & {len(rs)} & {w:.2f} & {e:.3f} & {met_s} & "
-                        f"{(w / uw if uw else float('nan')):.2f} \\\\")
+                        f"{(f'{w / uw:.2f}' if uw else 'n/a')} \\\\")
             first = False
         rows.append("\\addlinespace[2pt]")
 energy_rows("E3", [("E3 medium", dict(load="med"), ("equal", "admission", "shed")),
@@ -430,6 +437,13 @@ if sel("F"):
     energy_rows("F", [("F (a)", dict(cap_name="tight", load="med"), ("UNCAPPED", "SPLITDUTY", "SPLITDUTYDROP", "SHED", "SHEDNOCAP", "DVFS")),
                       ("F (b)", dict(cap_name="primary", load="med"), ("UNCAPPED", "SPLITDUTY", "SPLITDUTYDROP", "SHED", "SHEDNOCAP", "DVFS")),
                       ("F (c)", dict(cap_name="primary", load="high"), ("UNCAPPED", "SPLITDUTY", "SPLITDUTYDROP", "SHED", "SHEDNOCAP", "DVFS"))])
+if sel("H"):
+    energy_rows("H", [("H (a)", dict(cap_name="tight", load="med"), ("DVFSDROP", "SHED")),
+                      ("H (c)", dict(cap_name="primary", load="high"), ("DVFSDROP", "SHED"))])
+    for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
+        for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed")):
+            rs = [r for r in sel("H", cap_name=cap, load=load, arm=arm) if "energy_per_served_j" in r]
+            mac(f"H{c}{A}Jc", mean(rs, lambda r: r["energy_per_served_j"]) if rs else None, "{:.3f}")
 mac("TableEnergy", "%\n" + "\n".join(rows[:-1]))
 for load, L in (("med", "Med"), ("high", "High")):
     for mode, M in (("shed", "Shed"), ("admission", "Adm"), ("equal", "Eq")):
@@ -797,7 +811,7 @@ if _os2.path.exists(F60):
     mac("FcShedPnnHiSixty", max(r["p99_worst_ms"] for r in rs) / 1000 if rs else None, "{:.2f}")
     rs3 = [R60[r["config"]["run_id"]] for r in sel("E3", load="high", mode="shed")]
     mac("EthreeShedHighPnnHiSixty", max(r["p99_worst_ms"] for r in rs3) / 1000 if rs3 else None, "{:.2f}")
-    HDIFF = {}
+    HDIFF, HDIFF2 = {}, {}
     for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
         h60 = {}
         for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed")):
@@ -824,6 +838,36 @@ if _os2.path.exists(F60):
                 mac(f"H{c}{A}GpFirst", float(np.mean([first(hf[A][k]) for k in reps])))
                 mac(f"H{c}{A}GpLast", float(np.mean([hf[A][k]["goodput_last40"] for k in reps])))
                 mac(f"H{c}{A}ThrSixty", float(np.mean([R60[hf[A][k]["config"]["run_id"]]["throughput"] for k in reps])))
+            # round 4: non-inferiority (exploratory), steady window, margin 10% of SHED; with and without replication 1
+            from scipy import stats as _st
+            for tagr, rr in (("", reps), ("NoRone", [k for k in reps if k != 1])):
+                d = [g60(hf["Dd"][k]) - g60(hf["Shed"][k]) for k in rr]
+                m_ = 0.1 * float(np.mean([g60(hf["Shed"][k]) for k in rr]))
+                se = float(np.std(d, ddof=1) / np.sqrt(len(d)))
+                mac(f"H{c}NonInfP{tagr}", float(1 - _st.t.cdf((np.mean(d) + m_) / se, len(d) - 1)), "{:.3f}")
+                if tagr:
+                    ci = boot_ci(d)
+                    mac(f"H{c}DiffSixtyNoRone", float(np.mean(d))); mac(f"H{c}DiffSixtyNoRoneLo", ci[0]); mac(f"H{c}DiffSixtyNoRoneHi", ci[1])
+            # SLA multiplier, steady window
+            for kk, kn in (("1.5", "OneFive"), ("2.0", "Two"), ("3.0", "Three"), ("6.0", "Six")):
+                d = [R60[hf["Dd"][k]["config"]["run_id"]]["goodput_k"][kk] - R60[hf["Shed"][k]["config"]["run_id"]]["goodput_k"][kk] for k in reps]
+                ci = boot_ci(d)
+                mac(f"H{c}DiffK{kn}", float(np.mean(d))); mac(f"H{c}DiffK{kn}Lo", ci[0]); mac(f"H{c}DiffK{kn}Hi", ci[1])
+            # Block F, same cell: SHED minus SPLIT-DUTY+DROP; and DVFS+DROP (H) minus SPLIT-DUTY+DROP (F), across sessions
+            fsh = {r["config"]["rep"]: r for r in sel("F", cap_name=cap, load=load, arm="SHED")}
+            fdr = {r["config"]["rep"]: r for r in sel("F", cap_name=cap, load=load, arm="SPLITDUTYDROP")}
+            for tag2, A2, B2 in (("ShedDrop", fsh, fdr), ("DdFdrop", hf["Dd"], fdr)):
+                rp = sorted(set(A2) & set(B2))
+                cells2 = []
+                for name, f in (("Full", gp), ("Sixty", g60), ("First", first), ("Last", lambda r: r["goodput_last40"])):
+                    d = [f(A2[k]) - f(B2[k]) for k in rp]
+                    ci = boot_ci(d)
+                    mac(f"H{c}{tag2}{name}", float(np.mean(d))); mac(f"H{c}{tag2}{name}Lo", ci[0]); mac(f"H{c}{tag2}{name}Hi", ci[1])
+                    mac(f"H{c}{tag2}{name}Pos", sum(1 for x in d if x > 0), "{:d}")
+                    mac(f"H{c}{tag2}{name}Abs", abs(float(np.mean(d))))
+                    _sf = lambda x: "0.0" if abs(x) < 0.05 else f"{x:+.1f}"
+                    cells2.append(f"{_sf(float(np.mean(d)))} [{_sf(ci[0])}, {_sf(ci[1])}]")
+                HDIFF2.setdefault(tag2, {})[c] = cells2
 # time to collapse for SPLIT-DUTY at medium load (E3): last-40 s goodput
 mac("EthreeAdmMedLastLo", lo(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
 mac("EthreeAdmMedLastHi", hi(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
@@ -840,7 +884,8 @@ for c, cap, load, lab in (("a", "tight", "med", "(a) tight cap, medium"), ("c", 
         mac(f"H{c}{A}GpLo", lo(rs, gp)); mac(f"H{c}{A}GpHi", hi(rs, gp))
         if rs:
             hrows.append(f"{lab if arm == 'DVFSDROP' else ''} & {'DVFS+DROP' if arm == 'DVFSDROP' else 'SHED'} & {len(rs)} & {cell(rs, gp)} & "
-                         f"{rng_s(rs, lambda r: r['throughput'])} & {rng_s(rs, p99, 2)} & {rng_s(rs, tm, 2)} & {rng_s(rs, lost, 0)} \\\\")
+                         f"{rng_s(rs, lambda r: r['throughput'])} & {rng_s(rs, p99, 2)} & {rng_s(rs, tm, 2)} & {rng_s(rs, lost, 0)} & "
+                         f"{sum(1 for r in rs if bud(r) >= 2.99)} of {len(rs)} \\\\")
     mac(f"H{c}Pred", HPRED[c], "{:.1f}")
     _d, _s = sel("H", cap_name=cap, load=load, arm="DVFSDROP"), sel("H", cap_name=cap, load=load, arm="SHED")
     mac(f"H{c}Perm", perm_p(vals(_d, gp), vals(_s, gp)) if _d and _s else None, "{:.3f}")
@@ -897,7 +942,29 @@ for _b, _lab in (("H", "H"), ("F", "F")):
         mac(f"{_lab}cShedStartHi", max(r["config"]["start_temp_c"] for r in sel(_b, cap_name="primary", load="high", arm="SHED")), "{:.1f}")
 _hlab = {"a": "(a) tight cap, medium", "c": "(c) primary cap, high"}
 _hd = globals().get("HDIFF", {})
-mac("TableHdiff", ("%\n" + "\n".join(f"{_hlab[c]} & " + " & ".join(_hd[c]) + " \\\\" for c in ("a", "c") if c in _hd)) if _hd else (PENDING + " \\\\"))
+_hd2 = globals().get("HDIFF2", {})
+def _grp(title, d):
+    return [f"\\multicolumn{{5}}{{@{{}}l}}{{{title}}} \\\\"] + [f"{_hlab[c]} & " + " & ".join(d[c]) + " \\\\" for c in ("a", "c") if c in d]
+_rows = []
+if _hd:
+    _rows += _grp("DVFS+DROP minus SHED (Block H)", _hd)
+if _hd2.get("ShedDrop"):
+    _rows += ["\\addlinespace[2pt]"] + _grp("SHED minus SPLIT-DUTY+DROP (Block F)", _hd2["ShedDrop"])
+if _hd2.get("DdFdrop"):
+    _rows += ["\\addlinespace[2pt]"] + _grp("DVFS+DROP (Block H) minus SPLIT-DUTY+DROP (Block F), across sessions", _hd2["DdFdrop"])
+mac("TableHdiff", ("%\n" + "\n".join(_rows)) if _rows else (PENDING + " \\\\"))
+# model rerun for Block H after the runs (model_dec_H.json)
+_mh = sys.argv[4][:-5] + "_H.json" if sys.argv[4].endswith(".json") else None
+if _mh and _os2.path.exists(_mh):
+    MH = json.load(open(_mh))
+    for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
+        ids = [r["config"]["run_id"] for r in sel("H", cap_name=cap, load=load, arm="DVFSDROP") if r["config"]["run_id"] in MH]
+        if ids:
+            mu = float(np.mean([MH[i]["unc"] for i in ids])); ms = float(np.mean([MH[i]["shed"] for i in ids]))
+            meas = mean(sel("H", cap_name=cap, load=load, arm="DVFSDROP"), gp)
+            mac(f"H{c}ModelUnc", mu); mac(f"H{c}ModelShed", ms)
+            mac(f"H{c}ModelMiss", meas - HPRED[c]); mac(f"H{c}ModelClock", mu - HPRED[c])
+            mac(f"H{c}ModelClockPct", (mu - HPRED[c]) / (meas - HPRED[c]) * 100, "{:.0f}")
 mac("HcTdiffSixty", (_TS[("c", "Shed")] - _TS[("c", "Dd")]) if ("c", "Shed") in _TS and ("c", "Dd") in _TS else None, "{:.2f}")
 mac("HcTdiffFirst", (_TS1[("c", "Shed")] - _TS1[("c", "Dd")]) if ("c", "Shed") in _TS1 and ("c", "Dd") in _TS1 else None, "{:.2f}")
 mac("TableH", ("%\n" + "\n".join(hrows)) if hrows else (PENDING + " \\\\"))
@@ -1095,6 +1162,11 @@ if e9c:
     mac("EnineLightPctMean", float(np.mean(per)), "{:.1f}")
     mac("EnineLightPctList", ", ".join(f"{x:.1f}" for x in sorted(per)))
     mac("EnineLightRunsAbove", sum(1 for x in per if x >= 80), "{:d}")
+    _f60 = sys.argv[1].replace("all_results3w.json", "all_results3w_from60.json")
+    if _os2.path.exists(_f60):
+        _R60 = json.load(open(_f60))
+        _per60 = [_R60[r["config"]["run_id"]]["tenants"][next(t for t in _R60[r["config"]["run_id"]]["tenants"] if t.endswith("mnv2"))]["goodput_tight"] / off * 100 for r in e9c]
+        mac("EnineLightPctMeanSixty", float(np.mean(_per60)), "{:.0f}")
     mac("EnineLightPctArrMean", float(np.mean(per_arr)), "{:.1f}")
     V.append(("E9", "Duty floor 0.4: light tenant reaches 80\\% of its offered rate (profile A; graded on the cell mean)",
               f"{g:.2f} of {off:.2f}\\,req/s, cell mean {np.mean(per):.1f}\\%; per run {', '.join(f'{x:.1f}' for x in sorted(per))}\\% "

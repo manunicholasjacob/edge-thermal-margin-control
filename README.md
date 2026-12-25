@@ -7,9 +7,9 @@ Quotas for Multi-Tenant Inference on a Raspberry Pi 5"** (earlier titles: "A The
 Decision: Shedding Versus Throttling for Multi-Tenant Inference on a Raspberry Pi 5"; "When Thermal-Margin
 Control Helps and When It Hurts").
 
-**Status, 24 December 2026:** a revised manuscript is in preparation; it is not under review. The
-December 2026 campaign (blocks E1 to E9, F and G in `december-2026/`) is complete; its results are
-summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives this campaign. Earlier history: rejected by IEEE
+**Status, 25 December 2026:** a revised manuscript is in preparation; it is not under review. The
+December 2026 campaign (blocks E1 to E9, F, G and H in `december-2026/`) is complete; its results are
+summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 adds Block H and the analysis behind the revised manuscript. Earlier history: rejected by IEEE
 Transactions on Mobile Computing (21 Dec 2026); desk-rejected by IEEE TSUSC on scope (10 Oct 2026);
 an earlier, shorter version was desk-rejected by IEEE Embedded Systems Letters (3 Sep 2026); the IEEE
 Internet of Things Journal rejected the original with a bar on revisions.
@@ -49,9 +49,12 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (
   load. Over the full window the second cell shows +8.0 [+6.1, +9.9], almost all of it from the first
   minute: on a cool board SHED's budget reached its ceiling, SHED admitted every arrival, and queues of up
   to 152 requests missed the target while they drained. The drop rule kept DVFS+DROP from building that
-  backlog, and it completed more requests in both cells. As registered, the guidance for a binding cap
-  changes: where the clock can be lowered, a frequency ceiling with a deadline drop is at least as good a
-  choice as rejection; no steady-state goodput gain was measured.
+  backlog, and it completed more requests in both cells. In the same cell of Block F, SPLIT-DUTY+DROP served
+  as much in the first minute, so the start-up gain comes from the drop, not the clock. The ranking depends on
+  the SLA multiplier: from 60 s, SHED served more at k = 1.5 and 2 and DVFS+DROP more from k = 3 (the drop
+  threshold was set for k = 2.5). The paper adopts a weaker form of the registered guidance change: near
+  k = 2.5 and where the clock can be lowered, a frequency ceiling with a deadline drop is at least as good a
+  choice as rejection.
 - **Rate sizing (Block G).** With three identical tenants, SHED left multi-second tails; adding a
   queueing-delay test (SHED-QD) kept every worst-tenant p99 at 0.12 s and raised goodput from 20.3 to 31.6
   req/s at high load.
@@ -109,14 +112,16 @@ the replayed run under the wrong name; they were rerun unchanged after a note pu
 Data and analysis (`december-2026/`): `results/logs_dec2026.tgz` (per-request and per-second logs of the
 first 408 runs, calibration, campaign log), `results/logs_H.tgz` (the 16 Block H runs; extract next to the
 first archive), `results/all_results3w.json` (windowed per-run analysis,
-`analyze3w.py`), `results/model_dec.json` (queueing-model check, `model_dec.py`), `results/numbers_dec.tex`
+`analyze3w.py`), `results/model_dec.json` and `results/model_dec_H.json` (queueing-model check and the Block H rerun, `model_dec.py`), `results/numbers_dec.tex`
 (every December number in the manuscript, `fill_dec.py`). To regenerate:
 
 ```bash
 tar xzf december-2026/results/logs_dec2026.tgz -C /tmp/dec   # logs/, calib.json, e1_profiles.json
 tar xzf december-2026/results/logs_H.tgz -C /tmp/dec         # logs/H_* (Block H)
 python december-2026/analyze3w.py --root /tmp/dec --out all_results3w.json
-python december-2026/model_dec.py /tmp/dec all_results3w.json model_dec.json
+python december-2026/analyze3w.py --start 60 --root /tmp/dec --out all_results3w_from60.json   # read by fill_dec and make_figs
+python december-2026/model_dec.py /tmp/dec all_results3w.json model_dec.json      # also writes model_dec_H.json (Block H rerun)
+python december-2026/pk_dec.py /tmp/dec all_results3w.json pk_dec.json
 python december-2026/fill_dec.py all_results3w.json /tmp/dec/calib.json /tmp/dec/e1_profiles.json model_dec.json numbers_dec.tex
 python december-2026/make_figs_dec.py all_results3w.json model_dec.json /tmp/dec/calib.json figures
 ```

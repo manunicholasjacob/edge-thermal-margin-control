@@ -27,11 +27,11 @@ plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.righ
                      "savefig.bbox": "tight", "pdf.fonttype": 42})
 COL = {"SHED": "#1b7a4b", "SPLIT-DUTY": "#c22b30", "UNCAPPED": "#54627a", "SPLIT-DUTY+DROP": "#e08a2c",
        "SHED-NOCAP": "#5fa8d3", "DVFS": "#7b4fa0", "CONVEX-DUTY": "#2e6da8", "REPLAY": "#a9670a",
-       "SHED-CONVEX": "#6446c8", "SHED-QD": "#0f5132"}
+       "SHED-CONVEX": "#6446c8", "SHED-QD": "#0f5132", "DVFS+DROP": "#d4a017"}
 MAP = {"shed": "SHED", "admission": "SPLIT-DUTY", "equal": "UNCAPPED", "convex": "CONVEX-DUTY",
        "matched": "REPLAY", "shedconvex": "SHED-CONVEX", "SHED": "SHED", "SPLITDUTY": "SPLIT-DUTY",
        "SPLITDUTYDROP": "SPLIT-DUTY+DROP", "SHEDNOCAP": "SHED-NOCAP", "DVFS": "DVFS", "UNCAPPED": "UNCAPPED",
-       "SHEDQD": "SHED-QD"}
+       "SHEDQD": "SHED-QD", "DVFSDROP": "DVFS+DROP"}
 caps = {"primary": round(CAL["idle_temp_c"] + 0.60 * (CAL["soak_temp_c"] - CAL["idle_temp_c"]), 1),
         "tight": round(CAL["idle_temp_c"] + 0.35 * (CAL["soak_temp_c"] - CAL["idle_temp_c"]), 1)}
 
@@ -93,8 +93,20 @@ if F:
         ax[1, j].axhline(caps[cap], ls="--", color="k", lw=0.8)
         ax[0, j].set_ylim(bottom=0)
         ax[0, j].set_title(lab, fontsize=8)
-        ax[1, j].set_xticks(range(len(farms)))
-        ax[1, j].set_xticklabels([MAP[a] for a in farms], rotation=60, ha="right", fontsize=6.5)
+        ticks, labs = list(range(len(farms))), [MAP[a] for a in farms]
+        # Block H (a later session) in cells (a) and (c), right of a separator
+        hx = len(farms) + 0.6
+        for i, a in enumerate(("DVFSDROP", "SHED")):
+            rs = sel("H", cap_name=cap, load=load, arm=a)
+            if rs:
+                dots(ax[0, j], hx + i, [gp(r) for r in rs], COL[MAP[a]], w=0.4, marker="s")
+                dots(ax[1, j], hx + i, [tm(r) for r in rs], COL[MAP[a]], w=0.4, marker="s")
+        if sel("H", cap_name=cap, load=load):
+            for rr in (0, 1):
+                ax[rr, j].axvline(len(farms) - 0.2, color="0.6", lw=0.6)
+            ticks += [hx, hx + 1]; labs += ["H: " + MAP["DVFSDROP"], "H: SHED"]
+        ax[1, j].set_xticks(ticks)
+        ax[1, j].set_xticklabels(labs, rotation=60, ha="right", fontsize=6.5)
     ax[0, 0].set_ylabel("tight-SLA goodput (req/s)"); ax[1, 0].set_ylabel("mean temperature (\u00b0C)")
     fig.tight_layout()
     fig.savefig(f"{OUT}/fig_decomp.pdf")
@@ -173,7 +185,12 @@ plt.close(fig)
 
 # ---- SLA multiplier (E3 top row, Block F bottom row)
 ks = ["1.5", "2.0", "2.5", "3.0", "4.0", "6.0", "8.0", "10.0"]
-fig, ax = plt.subplots(2, 3, figsize=(7.2, 4.2), sharey="row")
+R60 = None
+_f60 = sys.argv[1].replace("all_results3w.json", "all_results3w_from60.json")
+if os.path.exists(_f60) and sel("H"):
+    R60 = json.load(open(_f60))
+nrow = 3 if R60 else 2
+fig, ax = plt.subplots(nrow, 3, figsize=(7.2, 2.1 * nrow), sharey="row")
 for j, l in enumerate(loads):
     for mode in ("shed", "admission", "equal"):
         rs = sel("E3", load=l, mode=mode)
@@ -190,12 +207,27 @@ for j, (cap, load, lab) in enumerate(fcells):
             ax[1, j].plot([float(k) for k in ks], [np.mean([r["goodput_k"][k] for r in rs]) for k in ks],
                           marker="o", ms=2.5, color=COL[MAP[arm]], label=MAP[arm], lw=1)
     ax[1, j].set_title(lab, fontsize=8)
+if R60:
+    hcells = [("tight", "med", "H (a) tight cap, medium, from 60 s"), ("primary", "high", "H (c) primary cap, high, from 60 s")]
+    for j, (cap, load, lab) in enumerate(hcells):
+        for arm in ("DVFSDROP", "SHED"):
+            rs = [R60[r["config"]["run_id"]] for r in sel("H", cap_name=cap, load=load, arm=arm)]
+            if rs:
+                ax[2, j].plot([float(k) for k in ks], [np.mean([r["goodput_k"][k] for r in rs]) for k in ks],
+                              marker="s", ms=2.5, color=COL[MAP[arm]], label=MAP[arm], lw=1)
+        ax[2, j].set_title(lab, fontsize=8)
+    ax[2, 2].axis("off")
+    ax[2, 0].set_ylabel("goodput (req/s)"); ax[2, 0].legend(frameon=False, fontsize=6)
 for a in ax.flat:
+    if not a.axison:
+        continue
     a.axvline(2.5, ls=":", color="k", lw=0.7); a.set_xscale("log")
     a.set_xticks([1.5, 2.5, 4, 6, 10]); a.set_xticklabels(["1.5", "2.5", "4", "6", "10"])
     a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-for a in ax[1]:
+for a in ax[-1]:
     a.set_xlabel("SLA multiplier k")
+if R60:
+    ax[1, 2].set_xlabel("SLA multiplier k")
 ax[0, 0].set_ylabel("goodput (req/s)"); ax[1, 0].set_ylabel("goodput (req/s)")
 ax[0, 0].legend(frameon=False, fontsize=6.5); ax[1, 0].legend(frameon=False, fontsize=6)
 fig.tight_layout()
