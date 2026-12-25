@@ -240,3 +240,43 @@ differences between DVFS+DROP and SHED have intervals that include zero, and the
 multipliers of 2 or below. The manuscript therefore adopts a weaker form: near k = 2.5, and where the clock
 can be lowered, a frequency ceiling with a deadline drop is at least as good a choice as rejection. The
 registered text above is unchanged.
+
+## Note, 25 Dec 2026, before any Block HR run: Block H rerun under a verified performance governor
+
+**Why.** Every December block assumed the `performance` cpufreq governor, and in E1 to G the logged
+clock confirms it: every non-DVFS run sat at 2400 MHz in every second of its controlled window, and
+every DVFS run's clock equalled its ceiling. Block H did not. Another job had left a scaling governor
+in place, and `campaign3f.py` neither set nor checked the governor. In the Block H logs the SHED runs
+averaged 2189 to 2358 MHz, below 2350 MHz in 6 to 33 percent of seconds, and the DVFSDROP runs ran
+below their ceiling by more than 50 MHz in 10 to 18 percent of seconds. All 16 Block H runs are
+affected; no other block is.
+
+**Block HR (16 runs).** The Block H design unchanged: heterogeneous mix, Poisson, cells (a) tight cap,
+medium load and (c) primary cap, high load; arms DVFSDROP and SHED; replications 1 to 4 with arrival
+seeds 100 x rep + tenant; order shuffled within each replication with seed 13; start-temperature gate;
+one run at a time under `~/PI_HEAVY.lock`. Code: `campaign3hr.py`, launched by `run_blockhr.sh`.
+Added checks: before each run the governor of every cpufreq policy is set to `performance` and read
+back; governor, current frequency and ceiling are logged each second (`governor.csv`) and read back
+after the run; SHED must hold 2400 MHz in every controlled second and DVFSDROP's clock must equal its
+ceiling within 50 MHz in at least 98 percent of them. Any failure leaves the run without `_DONE`,
+writes `ABORT` and stops the block. The original governor is restored at the end.
+
+**Analysis.** As for Block H: `analyze3w.py` windows (20 to 180 s, and from 60 s), tight-SLA goodput
+(k = 2.5) unless stated, differences paired by replication (common arrival seeds), Student-t intervals,
+non-inferiority as a one-sided paired t-test with a margin of 10 percent of SHED's mean goodput.
+
+**Predictions, written before any Block HR data.**
+- R1 (harness). Every HR run passes the governor and clock checks; no ABORT.
+- R2. Cell (a), from 60 s: DVFSDROP is non-inferior to SHED (p < 0.05, margin 10 percent of SHED).
+- R3. Cell (c), from 60 s: the same non-inferiority holds.
+- R4. At k = 2, from 60 s, SHED's mean goodput exceeds DVFSDROP's in both cells.
+- R5. SHED's completed rate from 60 s is at least its Block H value in both cells (27.4 req/s in (a),
+  33.6 in (c)), since its clock can only be higher.
+- R6. Each arm's tight-SLA goodput from 60 s is within 10 percent of its Block H cell mean (DVFSDROP
+  26.5 and 29.4 req/s, SHED 24.4 and 27.9, in (a) and (c)).
+- No criterion: the first-minute SHED backlog in cell (c), which depends on the start temperature.
+
+**Use.** If R1 to R4 hold, the paper keeps its Block H conclusions and reports HR as the governor-
+verified replication. If R2, R3 or R4 fails, the paper reports HR as the governing result for the
+frequency-ceiling-with-drop guidance and states which Block H claim did not replicate. Block H stays
+in the record either way, labelled as run under a scaling governor.
