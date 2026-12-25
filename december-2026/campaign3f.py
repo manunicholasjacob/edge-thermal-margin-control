@@ -55,7 +55,7 @@ K_SLA = 2.5
 COLOC_CAP = {"mnv2": 19.87, "resnet18": 5.11, "squeezenet": 21.92}
 NOCAP_FRAC = 0.9
 ARM_MODE = {"UNCAPPED": "equal", "SPLITDUTY": "admission", "SPLITDUTYDROP": "admission",
-            "SHED": "shed", "SHEDNOCAP": "shednocap", "DVFS": "dvfs", "SHEDQD": "shed"}
+            "SHED": "shed", "SHEDNOCAP": "shednocap", "DVFS": "dvfs", "SHEDQD": "shed", "DVFSDROP": "dvfs"}
 
 POWER_LOOP = r"""
 while [ ! -e "$2" ]; do
@@ -96,6 +96,13 @@ def matrix(block, caps, arms_f):
         cells = (("tight", "med"), ("primary", "med"), ("primary", "high"))
         for (cap_name, load), arm, rep in itertools.product(cells, arms_f, (1, 2, 3, 4)):
             runs.append(dict(block="F", mix="hetero", arrival="poisson", load=load, arm=arm,
+                             mode=arm, cap_name=cap_name, t_cap=caps[cap_name], rep=rep))
+    elif block == "H":
+        # Block H (addendum of 25 Dec 2026): DVFS with the SPLIT-DUTY+DROP deadline drop, with SHED as the
+        # same-session comparator, in Block F cells (a) and (c)
+        cells = (("tight", "med"), ("primary", "high"))
+        for (cap_name, load), arm, rep in itertools.product(cells, ("DVFSDROP", "SHED"), (1, 2, 3, 4)):
+            runs.append(dict(block="H", mix="hetero", arrival="poisson", load=load, arm=arm,
                              mode=arm, cap_name=cap_name, t_cap=caps[cap_name], rep=rep))
     elif block == "G":
         for load, arm, rep in itertools.product(("high", "extreme"), ("SHED", "SHEDQD"), (1, 2, 3)):
@@ -177,7 +184,7 @@ def execute(r, calib, logs, dur, skip_gate=False):
                "--t0", f"{t0:.6f}", "--duration", str(dur + 5), "--output", out]
         if shed_dir:
             cmd += ["--shed-rate-file", f"{shed_dir}/t{i}.rate"]
-        if arm == "SPLITDUTYDROP":
+        if arm in ("SPLITDUTYDROP", "DVFSDROP"):
             cmd += ["--deadline-drop-ms", f"{(K_SLA - 1) * calib['models'][m]['solo_med_ms']:.3f}"]
         if arm == "SHEDQD":
             cmd += ["--qd-limit-ms", f"{K_SLA * calib['models'][m]['solo_med_ms']:.3f}"]
@@ -253,7 +260,7 @@ def main():
         open(f"{T3}/dryF.result", "w").write(("FAIL " + ",".join(bad)) if bad else "ok")
         return
     for block in args.blocks.split(","):
-        runs = order(matrix(block, caps, arms_f), seed={"F": 10, "G": 12}[block])
+        runs = order(matrix(block, caps, arms_f), seed={"F": 10, "G": 12, "H": 13}[block])
         log(f"{block}: {len(runs)} runs, caps {caps}, arms {sorted({r['arm'] for r in runs})}")
         for k, r in enumerate(runs, 1):
             t0 = time.time()
@@ -261,8 +268,9 @@ def main():
             log(f"{block} [{k}/{len(runs)}] {rid(r)}: {st} ({time.time() - t0:.0f}s)")
             if not st.startswith("skip"):
                 time.sleep(GAP)
-    log("BLOCKS F,G DONE")
-    open(f"{T3}/F_DONE", "w").write(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    log(f"BLOCKS {args.blocks} DONE")
+    if args.blocks != "H":
+        open(f"{T3}/F_DONE", "w").write(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
 
 
 if __name__ == "__main__":

@@ -181,3 +181,32 @@ Symlinks under the expected names now point at the E9 CONVEX runs, so replicatio
 The two failed runs are rerun unchanged, after the last E9 run and before Block F (`e9_chain_rerun.sh`).
 The design, the predictions and the analysis are unchanged; analysis skips the symlinked directories so no
 run is counted twice. If the rerun does not complete, E9's REPLAY arm is reported with three replications.
+
+## Addendum, 25 Dec 2026, before any Block H run: DVFS with a deadline drop
+
+**Why.** In Block F a frequency ceiling (DVFS) completed every offered request at the tight cap but met the
+tight SLA for only 12.7 req/s, against 24.4 for SHED, and a deadline drop recovered most of SPLIT-DUTY's
+loss. DVFS combined with the same deadline drop was not run. Block H runs it.
+
+**Block H (16 runs).** Heterogeneous mix, Poisson, the Block F harness (external generator, fan logging,
+PMIC power), Block F cells (a) tight cap, medium load and (c) primary cap, high load. Arms: DVFSDROP (the
+Block F DVFS loop on the frequency ceiling plus the SPLIT-DUTY+DROP rule: a request whose wait exceeds
+(k - 1) solo medians at the head of the queue is dropped, k = 2.5) and SHED (same-session comparator). Same
+arrival seeds and replications as Block F (4 per cell), order shuffled within each replication (seed 13),
+start-temperature gate as before, one run at a time, holding `~/PI_HEAVY.lock`. Code: `campaign3f.py
+--blocks H`.
+
+**Model predictions, recorded before any run** (`model_dec.py` rules applied to the Block F DVFS runs'
+frequency traces with the drop rule, work from the same-seed UNCAPPED runs; tight-SLA goodput, req/s):
+cell (a) per replication 21.05, 21.58, 21.83, 19.51, mean 20.99; cell (c) 16.71, 15.21, 15.41, 15.02, mean
+15.59. Block F SHED means for reference: 24.4 in (a), 27.2 in (c).
+
+**Predictions** (tight-SLA goodput, cell means over 4 runs, same-session SHED as comparator):
+- H1. In cell (a), DVFSDROP's goodput is below SHED's.
+- H2. In cell (c), DVFSDROP's goodput is below SHED's.
+- H3. In both cells DVFSDROP completes more requests per second than SHED, with mean temperatures within
+  0.5 C of each other.
+- H4. The model's cell-mean prediction for DVFSDROP is within 3 req/s of the measured mean in each cell.
+If H1 fails (DVFSDROP at least SHED in cell (a)), the paper's guidance for a stable, binding cell changes from
+"reject or drop" to "lower the clock and drop late requests" wherever the clock can be lowered. Every
+outcome is reported.
