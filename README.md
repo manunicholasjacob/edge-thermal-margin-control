@@ -9,10 +9,7 @@ Control Helps and When It Hurts").
 
 **Status, 25 December 2026:** a revised manuscript is in preparation; it is not under review. The
 December 2026 campaign (blocks E1 to E9, F, G and H in `december-2026/`) is complete; its results are
-summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 adds Block H and the analysis behind the revised manuscript. Earlier history: rejected by IEEE
-Transactions on Mobile Computing (21 Dec 2026); desk-rejected by IEEE TSUSC on scope (10 Oct 2026);
-an earlier, shorter version was desk-rejected by IEEE Embedded Systems Letters (3 Sep 2026); the IEEE
-Internet of Things Journal rejected the original with a bar on revisions.
+summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 adds Block H and the analysis behind the revised manuscript.
 
 ## December 2026 results
 
