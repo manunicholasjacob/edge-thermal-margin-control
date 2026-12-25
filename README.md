@@ -2,9 +2,10 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21844861.svg)](https://doi.org/10.5281/zenodo.21844861)
 
-Reproducible artifact for **"A Thermal Cap Is a Queueing Decision: Shedding Versus Throttling for
-Multi-Tenant Inference on a Raspberry Pi 5"** (earlier title: "When Thermal-Margin Control Helps and
-When It Hurts").
+Reproducible artifact for **"A Thermal Cap Is a Queueing Decision: Request Dropping, Clock Limits and CPU
+Quotas for Multi-Tenant Inference on a Raspberry Pi 5"** (earlier titles: "A Thermal Cap Is a Queueing
+Decision: Shedding Versus Throttling for Multi-Tenant Inference on a Raspberry Pi 5"; "When Thermal-Margin
+Control Helps and When It Hurts").
 
 **Status, 24 December 2026:** a revised manuscript is in preparation; it is not under review. The
 December 2026 campaign (blocks E1 to E9, F and G in `december-2026/`) is complete; its results are
@@ -41,12 +42,16 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (
   The pre-registered test that SHED would beat SPLIT-DUTY+DROP by more than its spread failed: the gap is
   mostly queue discipline, not the actuator. A frequency ceiling (DVFS) held the cap without rejecting
   requests and served 12.7 req/s there.
-- **Frequency ceiling with a deadline drop (Block H).** DVFS+DROP served more within the SLA than SHED in
-  both cells: 26.4 against 24.2 req/s at the tight cap and medium load (runs overlap, permutation p = 0.057),
-  29.9 against 21.9 at the primary cap and high load (every run, p = 0.029; 29.4 against 27.9 counted from
-  60 s). All four Block H predictions failed, including that DVFS+DROP would stay below SHED. As registered,
-  the guidance for a binding cap becomes: lower the clock and drop late requests where the clock can be
-  lowered; otherwise reject or drop.
+- **Frequency ceiling with a deadline drop (Block H).** The model predicted that DVFS+DROP would stay below
+  SHED; it did not, and all four Block H predictions failed. After the first minute the two arms met about
+  as many deadlines: the paired difference (DVFS+DROP minus SHED, 60 to 180 s, t interval, n = 4) was
+  +2.0 [-0.5, +4.6] req/s at the tight cap and medium load and +1.5 [-0.2, +3.1] at the primary cap and high
+  load. Over the full window the second cell shows +8.0 [+6.1, +9.9], almost all of it from the first
+  minute: on a cool board SHED's budget reached its ceiling, SHED admitted every arrival, and queues of up
+  to 152 requests missed the target while they drained. The drop rule kept DVFS+DROP from building that
+  backlog, and it completed more requests in both cells. As registered, the guidance for a binding cap
+  changes: where the clock can be lowered, a frequency ceiling with a deadline drop is at least as good a
+  choice as rejection; no steady-state goodput gain was measured.
 - **Rate sizing (Block G).** With three identical tenants, SHED left multi-second tails; adding a
   queueing-delay test (SHED-QD) kept every worst-tenant p99 at 0.12 s and raised goodput from 20.3 to 31.6
   req/s at high load.

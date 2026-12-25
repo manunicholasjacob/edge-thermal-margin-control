@@ -797,6 +797,7 @@ if _os2.path.exists(F60):
     mac("FcShedPnnHiSixty", max(r["p99_worst_ms"] for r in rs) / 1000 if rs else None, "{:.2f}")
     rs3 = [R60[r["config"]["run_id"]] for r in sel("E3", load="high", mode="shed")]
     mac("EthreeShedHighPnnHiSixty", max(r["p99_worst_ms"] for r in rs3) / 1000 if rs3 else None, "{:.2f}")
+    HDIFF = {}
     for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
         h60 = {}
         for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed")):
@@ -804,6 +805,25 @@ if _os2.path.exists(F60):
             mac(f"H{c}{A}GpSixty", mean(h60[A], gp) if h60[A] else None)
             mac(f"H{c}{A}PnnHiSixty", hi(h60[A], p99) if h60[A] else None, "{:.2f}")
         mac(f"H{c}PermSixty", perm_p(vals(h60["Dd"], gp), vals(h60["Shed"], gp)) if h60["Dd"] and h60["Shed"] else None, "{:.3f}")
+        # calibration: paired differences (common arrival seeds), full window, from 60 s, first minute, last 40 s
+        hf = {A: {r["config"]["rep"]: r for r in sel("H", cap_name=cap, load=load, arm=arm)} for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed"))}
+        reps = sorted(set(hf["Dd"]) & set(hf["Shed"]))
+        if reps:
+            def pdiff(name, f):
+                d = [f(hf["Dd"][k]) - f(hf["Shed"][k]) for k in reps]
+                ci = boot_ci(d)
+                _sf = lambda x: "0.0" if abs(x) < 0.05 else f"{x:+.1f}"
+                HDIFF.setdefault(c, []).append(f"{_sf(float(np.mean(d)))} [{_sf(ci[0])}, {_sf(ci[1])}]")
+                mac(f"H{c}Diff{name}", float(np.mean(d))); mac(f"H{c}Diff{name}Lo", ci[0]); mac(f"H{c}Diff{name}Hi", ci[1])
+                mac(f"H{c}Diff{name}Pos", sum(1 for x in d if x > 0), "{:d}")
+                return d
+            g60 = lambda r: gp(R60[r["config"]["run_id"]])
+            first = lambda r: (gp(r) * 160 - g60(r) * 120) / 40      # requests in [20,60) per second
+            pdiff("Full", gp); pdiff("Sixty", g60); pdiff("First", first); pdiff("Last", lambda r: r["goodput_last40"])
+            for A in ("Dd", "Shed"):
+                mac(f"H{c}{A}GpFirst", float(np.mean([first(hf[A][k]) for k in reps])))
+                mac(f"H{c}{A}GpLast", float(np.mean([hf[A][k]["goodput_last40"] for k in reps])))
+                mac(f"H{c}{A}ThrSixty", float(np.mean([R60[hf[A][k]["config"]["run_id"]]["throughput"] for k in reps])))
 # time to collapse for SPLIT-DUTY at medium load (E3): last-40 s goodput
 mac("EthreeAdmMedLastLo", lo(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
 mac("EthreeAdmMedLastHi", hi(sel("E3", load="med", mode="admission"), lambda r: r["goodput_last40"]))
@@ -838,6 +858,48 @@ mac("HFanOffRuns", sum(1 for r in _hall if r["controller"].get("fan_on_frac", 1.
 _hon = [r for r in sel("H", cap_name="tight", load="med", arm="DVFSDROP") if r["controller"].get("fan_on_frac", 1.0) >= 1.0]
 mac("HaDdGpFanOn", mean(_hon, gp) if _hon else None)
 mac("HaDdFanOnN", len(_hon), "{:d}")
+import csv as _csv, glob as _glob
+_ROOT = _os2.path.dirname(_os2.path.abspath(sys.argv[2]))
+def _startup(run_id):
+    d = _os2.path.join(_ROOT, "logs", run_id)
+    if not _os2.path.isdir(d):
+        return None
+    C = list(_csv.DictReader(open(_os2.path.join(d, "controller.csv"))))
+    bmax = max(float(r["budget"]) for r in C if float(r["t_s"]) < 60)
+    tmax = max(float(r["T_c"]) for r in C if float(r["t_s"]) < 60)
+    qmax = 0
+    for f in _glob.glob(_os2.path.join(d, "latency_t*.csv")):
+        for r in _csv.DictReader(open(f)):
+            if 20 <= float(r["t_s"]) < 60:
+                qmax = max(qmax, int(r["qdepth"]))
+    return bmax, tmax, qmax
+_TS, _TS1 = {}, {}
+def _tmean(run_id, a, b):
+    C = list(_csv.DictReader(open(_os2.path.join(_ROOT, "logs", run_id, "controller.csv"))))
+    v = [float(r["T_c"]) for r in C if a <= float(r["t_s"]) < b]
+    return float(np.mean(v)) if v else None
+for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
+    for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed")):
+        _ids = [r["config"]["run_id"] for r in sel("H", cap_name=cap, load=load, arm=arm) if _os2.path.isdir(_os2.path.join(_ROOT, "logs", r["config"]["run_id"]))]
+        if _ids:
+            _TS[(c, A)] = float(np.mean([_tmean(i, 60, 180) for i in _ids]))
+            _TS1[(c, A)] = float(np.mean([_tmean(i, 20, 60) for i in _ids]))
+            mac(f"H{c}{A}TmSixty", _TS[(c, A)], "{:.2f}")
+            mac(f"H{c}{A}TmFirst", _TS1[(c, A)], "{:.2f}")
+for _b, _lab in (("H", "H"), ("F", "F")):
+    _rs = [_startup(r["config"]["run_id"]) for r in sel(_b, cap_name="primary", load="high", arm="SHED")]
+    _rs = [x for x in _rs if x]
+    if _rs:
+        mac(f"{_lab}cShedBudMaxFirstLo", min(x[0] for x in _rs), "{:.2f}"); mac(f"{_lab}cShedBudMaxFirstHi", max(x[0] for x in _rs), "{:.2f}")
+        mac(f"{_lab}cShedTmaxFirstHi", max(x[1] for x in _rs), "{:.1f}")
+        mac(f"{_lab}cShedQmaxFirstLo", min(x[2] for x in _rs), "{:d}"); mac(f"{_lab}cShedQmaxFirstHi", max(x[2] for x in _rs), "{:d}")
+        mac(f"{_lab}cShedStartLo", min(r["config"]["start_temp_c"] for r in sel(_b, cap_name="primary", load="high", arm="SHED")), "{:.1f}")
+        mac(f"{_lab}cShedStartHi", max(r["config"]["start_temp_c"] for r in sel(_b, cap_name="primary", load="high", arm="SHED")), "{:.1f}")
+_hlab = {"a": "(a) tight cap, medium", "c": "(c) primary cap, high"}
+_hd = globals().get("HDIFF", {})
+mac("TableHdiff", ("%\n" + "\n".join(f"{_hlab[c]} & " + " & ".join(_hd[c]) + " \\\\" for c in ("a", "c") if c in _hd)) if _hd else (PENDING + " \\\\"))
+mac("HcTdiffSixty", (_TS[("c", "Shed")] - _TS[("c", "Dd")]) if ("c", "Shed") in _TS and ("c", "Dd") in _TS else None, "{:.2f}")
+mac("HcTdiffFirst", (_TS1[("c", "Shed")] - _TS1[("c", "Dd")]) if ("c", "Shed") in _TS1 and ("c", "Dd") in _TS1 else None, "{:.2f}")
 mac("TableH", ("%\n" + "\n".join(hrows)) if hrows else (PENDING + " \\\\"))
 # ------------------------------------------------------------------ verdict table
 V = []                 # (block, criterion, observed, verdict)

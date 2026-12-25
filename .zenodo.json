@@ -1,5 +1,5 @@
 {
-  "title": "A Thermal Cap Is a Queueing Decision: Shedding Versus CPU-Quota Throttling for Multi-Tenant Inference on a Raspberry Pi 5",
+  "title": "A Thermal Cap Is a Queueing Decision: Request Dropping, Clock Limits and CPU Quotas for Multi-Tenant Inference on a Raspberry Pi 5",
   "description": "Reproducible artifact for a pre-registered study of thermal-cap enforcement for multi-tenant inference on a Raspberry Pi 5: request shedding versus CPU-quota (cgroup cpu.max) throttling, a deadline-drop arm, a frequency-ceiling arm and per-tenant convex allocation. Version 3.0.0 adds the December 2026 campaign (blocks E1 to E9, F and G; 408 runs): pre-registration with its commit history, harness, per-request and per-second logs (december-2026/results/logs_dec2026.tgz), windowed analysis, model check and the verdict of every pre-registered prediction. The September 2026 campaign and its scripts are retained.",
   "upload_type": "software",
   "license": "mit",

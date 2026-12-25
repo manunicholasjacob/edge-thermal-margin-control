@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or its results, please cite it as below."
-title: "A Thermal Cap Is a Queueing Decision: Shedding Versus CPU-Quota Throttling for Multi-Tenant Inference on a Raspberry Pi 5"
+title: "A Thermal Cap Is a Queueing Decision: Request Dropping, Clock Limits and CPU Quotas for Multi-Tenant Inference on a Raspberry Pi 5"
 type: software
 authors:
   - family-names: "Jacob"
