@@ -6,7 +6,7 @@ Reproducible artifact for **"A Thermal Cap Is a Queueing Decision: Request Dropp
 Quotas for Multi-Tenant Inference on a Raspberry Pi 5"**.
 
 The December 2026 campaign (blocks E1 to E9, F, G, H and HR in `december-2026/`) is complete; its results are
-summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 (10.5281/zenodo.25631371) adds Block H.
+summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 (10.5281/zenodo.25631371) adds Block H; release v3.2.0 (10.5281/zenodo.25660485) adds Block HR.
 Release v3.2.0 adds Block HR (raw logs in `december-2026/results/logs_HR.tgz`, 1.4 MB) and the analysis behind the
 manuscript; its version DOI is listed in `CITATION.cff` once Zenodo has archived the release.
 
