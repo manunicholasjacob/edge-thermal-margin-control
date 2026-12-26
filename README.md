@@ -3,15 +3,12 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21844861.svg)](https://doi.org/10.5281/zenodo.21844861)
 
 Reproducible artifact for **"A Thermal Cap Is a Queueing Decision: Request Dropping, Clock Limits and CPU
-Quotas for Multi-Tenant Inference on a Raspberry Pi 5"** (earlier titles: "A Thermal Cap Is a Queueing
-Decision: Shedding Versus Throttling for Multi-Tenant Inference on a Raspberry Pi 5"; "When Thermal-Margin
-Control Helps and When It Hurts").
+Quotas for Multi-Tenant Inference on a Raspberry Pi 5"**.
 
-**Status, 26 December 2026:** a revised manuscript is in preparation; it is not under review. The
-December 2026 campaign (blocks E1 to E9, F, G, H and HR in `december-2026/`) is complete; its results are
+The December 2026 campaign (blocks E1 to E9, F, G, H and HR in `december-2026/`) is complete; its results are
 summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 (10.5281/zenodo.25631371) adds Block H.
 Release v3.2.0 adds Block HR (raw logs in `december-2026/results/logs_HR.tgz`, 1.4 MB) and the analysis behind the
-revised manuscript; its version DOI is listed in `CITATION.cff` once Zenodo has archived the release.
+manuscript; its version DOI is listed in `CITATION.cff` once Zenodo has archived the release.
 
 ## December 2026 results
 
@@ -59,6 +56,9 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (
   set nor checked. Block HR repeated its 16 runs with the governor set to `performance` and read back around
   every run (all 16 passed, 0 seconds off the clock). From 60 s, DVFS+DROP was non-inferior to SHED in both
   cells (difference +2.4 [+1.8, +3.0] and -1.0 [-2.6, +0.6] req/s), and at k = 2 SHED again served more.
+  The start-up gap at the primary cap and high load was smaller than in Block H: between 20 and 60 s SHED
+  served 15.5 req/s within the SLA (3.8 in Block H) against DVFS+DROP's 30.9 (31.5), its queues reached 91
+  requests at most, and the full-window difference was +3.1 [+1.2, +5.0] req/s.
   The one failed prediction (R5): with the clock fixed, SHED completed fewer requests per second than in
   Block H. Logs: `results/logs_HR.tgz`.
 - **Rate sizing (Block G).** With three identical tenants, SHED left multi-second tails; adding a
@@ -148,8 +148,7 @@ python december-2026/make_figs_dec.py all_results3w.json model_dec.json /tmp/dec
 
 An earlier version of this repository and manuscript reported that a convex thermal-margin
 controller achieved zero SLA violations and a 3.7x p99 tail-latency reduction in a moderate-load
-regime. **That claim is retracted.** Three flaws in the original March 2026 evaluation caused it,
-found during the revision that an IEEE ESL Area Editor's review prompted:
+regime. **That claim is retracted.** Three flaws in the original March 2026 evaluation caused it:
 
 1. The "inference tenants" were synthetic matrix-multiply processes, although the manuscript
    described them as MobileNetV2 tenants.
@@ -194,7 +193,7 @@ The March 2026 logs and the superseded manuscript are retained under `legacy/` f
 ## Contents
 
 ```
-paper/main_v3_matched.pdf    the revised letter (superseded by the December 2026 manuscript)
+paper/main_v3_matched.pdf    the September 2026 manuscript (superseded by the December 2026 manuscript)
 figures/fig_matched.pdf      load sweep: goodput / p99 / T_max per policy
 scripts/
   tenant2.py                 ONNX tenant: open-loop queue, arrival->completion latency
@@ -236,13 +235,9 @@ python scripts/fill_energy.py        # numbers_energy.tex
 python scripts/gen_fig_matched.py
 ```
 
-The manuscript reads the first three; `numbers_energy.tex` belongs to the September letter. All four are
+The manuscript reads the first three; `numbers_energy.tex` belongs to the September manuscript. All four are
 committed here as generated. Running
 the four commands above and then `git diff` is therefore the check: it comes back empty.
-
-An earlier version of this README said `fill_numbers.py` alone regenerated every number in the
-manuscript. It does not; it writes one of the four macro files, and the other three scripts and
-the data they read were not part of the release until now.
 
 Re-running the campaign needs a Raspberry Pi 5 with onnxruntime, cvxpy, psutil, cgroup v2, and
 sudo for cgroup process placement: `calib2.py` then `campaign2.py` (~7 hours).

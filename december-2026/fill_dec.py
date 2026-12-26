@@ -332,8 +332,10 @@ bind = [r for l in ("high", "extreme") for r in sel("E3", load=l, mode="shed")]
 # period over work for ResNet-18 at the 100 ms period: SHED service time, and uncapped at high and extreme load
 mac("PwRes", 100.0 / float(np.median([ten(r, "resnet18")["svc_med_ms"] for l in ("med", "high", "extreme") for r in sel("E3", load=l, mode="shed")])), "{:.2f}")
 mac("EthreeShedBindGpLo", lo(bind, gp)); mac("EthreeShedBindGpHi", hi(bind, gp))
-_absb = bind + sel("F", cap_name="primary", load="high", arm="SHED") + sel("H", cap_name="primary", load="high", arm="SHED")
+_absb = bind + sel("F", cap_name="primary", load="high", arm="SHED") + sel("H", cap_name="primary", load="high", arm="SHED") + sel("HR", cap_name="primary", load="high", arm="SHED")
 mac("AbsShedLo", lo(_absb, gp), "{:.0f}"); mac("AbsShedHi", hi(_absb, gp), "{:.0f}")
+_absd = sel("H", cap_name="primary", load="high", arm="DVFSDROP") + sel("HR", cap_name="primary", load="high", arm="DVFSDROP")
+mac("AbsDdLo", lo(_absd, gp), "{:.0f}"); mac("AbsDdHi", hi(_absd, gp), "{:.0f}")     # single runs, both sessions, as for SHED
 mac("AbsShedLostLo", lo(_absb, lost), "{:.0f}"); mac("AbsShedLostHi", hi(_absb, lost), "{:.0f}")
 _alld = [r for r in R.values() if r["config"]["block"] != "P" and r["config"].get("start_temp_c") is not None]
 mac("StartTmin", min(r["config"]["start_temp_c"] for r in _alld), "{:.1f}")
@@ -826,7 +828,7 @@ if _os2.path.exists(F60):
     mac("FcShedPnnHiSixty", max(r["p99_worst_ms"] for r in rs) / 1000 if rs else None, "{:.2f}")
     rs3 = [R60[r["config"]["run_id"]] for r in sel("E3", load="high", mode="shed")]
     mac("EthreeShedHighPnnHiSixty", max(r["p99_worst_ms"] for r in rs3) / 1000 if rs3 else None, "{:.2f}")
-    HDIFF, HDIFF2 = {}, {}
+    HDIFF, HDIFF2, HDIFFR = {}, {}, {}
     for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
         h60 = {}
         for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed")):
@@ -853,7 +855,20 @@ if _os2.path.exists(F60):
                 mac(f"H{c}{A}GpFirst", float(np.mean([first(hf[A][k]) for k in reps])))
                 mac(f"H{c}{A}GpLast", float(np.mean([hf[A][k]["goodput_last40"] for k in reps])))
                 mac(f"H{c}{A}ThrSixty", float(np.mean([R60[hf[A][k]["config"]["run_id"]]["throughput"] for k in reps])))
-            # round 4: non-inferiority (exploratory), steady window, margin 10% of SHED; with and without replication 1
+            # Block HR, same cell: the same paired differences and first-minute rates
+            hr = {A: {r["config"]["rep"]: r for r in sel("HR", cap_name=cap, load=load, arm=arm)} for arm, A in (("DVFSDROP", "Dd"), ("SHED", "Shed"))}
+            rh = sorted(set(hr["Dd"]) & set(hr["Shed"]))
+            if rh:
+                for name, f in (("Full", gp), ("Sixty", g60), ("First", first), ("Last", lambda r: r["goodput_last40"])):
+                    d = [f(hr["Dd"][k]) - f(hr["Shed"][k]) for k in rh]
+                    ci = boot_ci(d)
+                    _sf = lambda x: "0.0" if abs(x) < 0.05 else f"{x:+.1f}"
+                    HDIFFR.setdefault(c, []).append(f"{_sf(float(np.mean(d)))} [{_sf(ci[0])}, {_sf(ci[1])}]")
+                    if name != "Sixty":      # the 60 s macros are written with the Block HR verdicts below
+                        mac(f"HR{c}Diff{name}", float(np.mean(d))); mac(f"HR{c}Diff{name}Lo", ci[0]); mac(f"HR{c}Diff{name}Hi", ci[1])
+                for A in ("Dd", "Shed"):
+                    mac(f"HR{c}{A}GpFirst", float(np.mean([first(hr[A][k]) for k in rh])))
+            # non-inferiority (exploratory), steady window, margin 10% of SHED; with and without replication 1
             from scipy import stats as _st
             for tagr, rr in (("", reps), ("NoRone", [k for k in reps if k != 1])):
                 d = [g60(hf["Dd"][k]) - g60(hf["Shed"][k]) for k in rr]
@@ -975,7 +990,7 @@ for c, cap, load in (("a", "tight", "med"), ("c", "primary", "high")):
             _TS1[(c, A)] = float(np.mean([_tmean(i, 20, 60) for i in _ids]))
             mac(f"H{c}{A}TmSixty", _TS[(c, A)], "{:.2f}")
             mac(f"H{c}{A}TmFirst", _TS1[(c, A)], "{:.2f}")
-for _b, _lab in (("H", "H"), ("F", "F")):
+for _b, _lab in (("H", "H"), ("HR", "HR"), ("F", "F")):
     _rs = [_startup(r["config"]["run_id"]) for r in sel(_b, cap_name="primary", load="high", arm="SHED")]
     _rs = [x for x in _rs if x]
     if _rs:
@@ -992,6 +1007,8 @@ def _grp(title, d):
 _rows = []
 if _hd:
     _rows += _grp("DVFS+DROP minus SHED (Block H)", _hd)
+if globals().get("HDIFFR"):
+    _rows += ["\\addlinespace[2pt]"] + _grp("DVFS+DROP minus SHED (Block HR)", HDIFFR)
 if _hd2.get("ShedDrop"):
     _rows += ["\\addlinespace[2pt]"] + _grp("SHED minus SPLIT-DUTY+DROP (Block F)", _hd2["ShedDrop"])
 if _hd2.get("DdFdrop"):

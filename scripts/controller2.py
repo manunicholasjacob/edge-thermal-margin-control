@@ -4,7 +4,7 @@
 Modes
   convex    the paper's mechanism: maximize sum_i w_i log(mu_i(x_i)) subject to
             the coupling-law temperature cap, solved with cvxpy each tick
-  admission the simple aggregate alternative (Bamberg's hypothesis): invert the
+  admission the simple aggregate alternative: invert the
             coupling law once per tick to an aggregate duty budget, split equally
   matched   equal split replaying the per-second aggregate duty trace of a
             given convex run (utilization-matched control)

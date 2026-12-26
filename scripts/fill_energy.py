@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Energy per unit goodput: the one gap the September campaign could not fill.
 
-IoT-J Reviewer 2 asked for energy per unit goodput. The September logs carry no
+The September logs carry no
 power column, so the number had to be measured. energy2.py re-ran a 28-run
 subset with a 10 Hz PMIC rail sampler alongside each run, writing power.txt into
 each run directory; this reduces those into the paper's macros.

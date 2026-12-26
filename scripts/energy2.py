@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Energy per unit goodput, the one gap the September campaign cannot fill.
 
-IoT-J Reviewer 2 asked for energy per unit goodput. The released campaign
-cannot answer it: data/logs/*/controller.csv carries step, temperature,
+The released campaign cannot give energy per unit goodput: data/logs/*/controller.csv carries step, temperature,
 frequency, utilization, solver time and per-tenant duty, but no power column.
 Borrowing a PMIC calibration from another campaign on this board would mix arms
 across campaigns, which is the error class this portfolio has already been

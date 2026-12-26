@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Robustness and dispersion numbers, for the section the reviewers asked for.
+"""Robustness and dispersion numbers from the September campaign.
 
-Three separate rejections of thermal work from this author named the same gap:
-no multi-run statistics, no baseline comparison, no sensitivity analysis on the
-calibration. All three are answerable from the September campaign without
-touching the board again. This script emits the macros for them.
+Multi-run statistics, the baseline comparison and the sensitivity to the
+calibration, all computed from the released September runs.
 
 Outputs paper/numbers_robust.tex, \\input alongside numbers_v3.tex.
 """

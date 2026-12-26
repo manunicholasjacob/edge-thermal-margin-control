@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-pair CONVEX vs MATCHED table (replaces the single 1.01 goodput ratio).
 
-TMC Reviewer 3 asked where the 1.01 came from. It was the mean of two medium-load
+The 1.01 was the mean of two medium-load
 ratios (homo 1.030, hetero 0.992); high load drops out because convex goodput is zero,
 and five of the six pairs behind it never bound. This script reports every replay pair
 at the primary cap with its thermal state instead, and writes paper/numbers_pairs.tex

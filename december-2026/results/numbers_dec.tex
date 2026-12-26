@@ -134,6 +134,8 @@ extreme & SHED & 4 & 30.3 [29.5, 31.0] & 31.8 [31.3, 32.3] & 31.4 to 32.1 & 0.36
 \newcommand{\ndEthreeShedBindGpHi}{30.8}
 \newcommand{\ndAbsShedLo}{21}
 \newcommand{\ndAbsShedHi}{31}
+\newcommand{\ndAbsDdLo}{28}
+\newcommand{\ndAbsDdHi}{31}
 \newcommand{\ndAbsShedLostLo}{24}
 \newcommand{\ndAbsShedLostHi}{54}
 \newcommand{\ndStartTmin}{39.7}
@@ -998,6 +1000,17 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHaShedGpFirst}{23.6}
 \newcommand{\ndHaShedGpLast}{24.8}
 \newcommand{\ndHaShedThrSixty}{27.4}
+\newcommand{\ndHRaDiffFull}{3.0}
+\newcommand{\ndHRaDiffFullLo}{1.4}
+\newcommand{\ndHRaDiffFullHi}{4.6}
+\newcommand{\ndHRaDiffFirst}{4.7}
+\newcommand{\ndHRaDiffFirstLo}{\ensuremath{-}0.1}
+\newcommand{\ndHRaDiffFirstHi}{9.4}
+\newcommand{\ndHRaDiffLast}{1.7}
+\newcommand{\ndHRaDiffLastLo}{1.4}
+\newcommand{\ndHRaDiffLastHi}{2.0}
+\newcommand{\ndHRaDdGpFirst}{25.5}
+\newcommand{\ndHRaShedGpFirst}{20.9}
 \newcommand{\ndHaNonInfP}{0.006}
 \newcommand{\ndHaNonInfPNoRone}{0.015}
 \newcommand{\ndHaDiffSixtyNoRone}{1.4}
@@ -1082,6 +1095,17 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHcShedGpFirst}{3.8}
 \newcommand{\ndHcShedGpLast}{28.6}
 \newcommand{\ndHcShedThrSixty}{33.6}
+\newcommand{\ndHRcDiffFull}{3.1}
+\newcommand{\ndHRcDiffFullLo}{1.2}
+\newcommand{\ndHRcDiffFullHi}{5.0}
+\newcommand{\ndHRcDiffFirst}{15.5}
+\newcommand{\ndHRcDiffFirstLo}{7.9}
+\newcommand{\ndHRcDiffFirstHi}{23.0}
+\newcommand{\ndHRcDiffLast}{\ensuremath{-}1.9}
+\newcommand{\ndHRcDiffLastLo}{\ensuremath{-}3.8}
+\newcommand{\ndHRcDiffLastHi}{0.1}
+\newcommand{\ndHRcDdGpFirst}{30.9}
+\newcommand{\ndHRcShedGpFirst}{15.5}
 \newcommand{\ndHcNonInfP}{0.002}
 \newcommand{\ndHcNonInfPNoRone}{0.004}
 \newcommand{\ndHcDiffSixtyNoRone}{1.0}
@@ -1211,6 +1235,13 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHcShedQmaxFirstHi}{152}
 \newcommand{\ndHcShedStartLo}{45.2}
 \newcommand{\ndHcShedStartHi}{46.3}
+\newcommand{\ndHRcShedBudMaxFirstLo}{2.53}
+\newcommand{\ndHRcShedBudMaxFirstHi}{3.00}
+\newcommand{\ndHRcShedTmaxFirstHi}{56.8}
+\newcommand{\ndHRcShedQmaxFirstLo}{48}
+\newcommand{\ndHRcShedQmaxFirstHi}{91}
+\newcommand{\ndHRcShedStartLo}{47.4}
+\newcommand{\ndHRcShedStartHi}{48.0}
 \newcommand{\ndFcShedBudMaxFirstLo}{2.33}
 \newcommand{\ndFcShedBudMaxFirstHi}{2.57}
 \newcommand{\ndFcShedTmaxFirstHi}{56.2}
@@ -1222,6 +1253,10 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \multicolumn{5}{@{}l}{DVFS+DROP minus SHED (Block H)} \\
 (a) tight cap, medium & +2.2 [\ensuremath{-}0.5, +4.9] & +2.0 [\ensuremath{-}0.5, +4.6] & +2.8 [\ensuremath{-}0.8, +6.5] & +1.7 [\ensuremath{-}1.0, +4.4] \\
 (c) primary cap, high & +8.0 [+6.1, +9.9] & +1.5 [\ensuremath{-}0.2, +3.1] & +27.7 [+23.2, +32.2] & \ensuremath{-}0.2 [\ensuremath{-}2.1, +1.7] \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{DVFS+DROP minus SHED (Block HR)} \\
+(a) tight cap, medium & +3.0 [+1.4, +4.6] & +2.4 [+1.8, +3.0] & +4.7 [\ensuremath{-}0.1, +9.4] & +1.7 [+1.4, +2.0] \\
+(c) primary cap, high & +3.1 [+1.2, +5.0] & \ensuremath{-}1.0 [\ensuremath{-}2.6, +0.6] & +15.5 [+7.9, +23.0] & \ensuremath{-}1.9 [\ensuremath{-}3.8, +0.1] \\
 \addlinespace[2pt]
 \multicolumn{5}{@{}l}{SHED minus SPLIT-DUTY+DROP (Block F)} \\
 (a) tight cap, medium & +4.1 [+0.3, +7.9] & +3.9 [+0.2, +7.5] & +4.6 [\ensuremath{-}1.2, +10.4] & +3.6 [\ensuremath{-}0.3, +7.6] \\

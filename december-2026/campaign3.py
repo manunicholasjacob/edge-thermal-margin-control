@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""December 2026 campaign for P1 (answers the TMC reviews). Runs on the Pi, one run at a time.
+"""December 2026 campaign. Runs on the Pi, one run at a time.
 
 Blocks (run in the order given to --blocks):
   E0  recalibrate (calib3.py): idle/soak temperatures, slope, per-model duty curves
