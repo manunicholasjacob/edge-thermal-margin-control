@@ -14,9 +14,13 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.21844861"
     description: "Concept DOI, always resolves to the latest version"
+  # >>> PLACEHOLDER: v3.2.0 version DOI. After Zenodo archives the release, put its number in and uncomment. <<<
+  # - type: doi
+  #   value: "10.5281/zenodo.VERSION-DOI-PENDING"
+  #   description: "DOI for version v3.2.0 (adds Block HR; cited by the manuscript)"
   - type: doi
     value: "10.5281/zenodo.25631371"
-    description: "DOI for version v3.1.0 (adds Block H; cited by the manuscript)"
+    description: "DOI for version v3.1.0 (adds Block H)"
   - type: doi
     value: "10.5281/zenodo.25615258"
     description: "DOI for version v3.0.0 (December 2026 campaign)"
@@ -24,8 +28,8 @@ identifiers:
     value: "10.5281/zenodo.23346689"
     description: "DOI for version v2.0.1 (October 2026, before the December campaign)"
 license: MIT
-version: "3.1.0"
-date-released: "2026-12-25"
+version: "3.2.0"
+date-released: "2026-12-26"
 keywords:
   - "edge inference"
   - "thermal control"

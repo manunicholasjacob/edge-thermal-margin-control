@@ -1345,7 +1345,7 @@ if _hr:
     gov_ok = [r for r in _hr if r["config"].get("governor_before") == ["performance"] and r["config"].get("governor_after") == ["performance"]
               and not r["config"].get("governor_deviations") and str(r["config"].get("clock_check", "")).startswith("0 of")]
     mac("HRGovOkN", len(gov_ok), "{:d}"); mac("HRN", len(_hr), "{:d}")
-    mac("HRPushTime", "2026-12-26 01:49:25 UTC")
+    mac("HRPushTime", "2026-12-26 01:49:28 UTC")
     mac("HRFirstRun", min(r["config"]["ts"] for r in _hr).replace("T", " ").replace("Z", " UTC"))
     HREG = {"a": {"thr": 27.4, "Dd": 26.5, "Shed": 24.4}, "c": {"thr": 33.6, "Dd": 29.4, "Shed": 27.9}}   # registered Block H values
     hrrows, r2r3, r4, r5, r6 = [], {}, [], [], []
@@ -1423,7 +1423,7 @@ PRE = [("E1, E2, E3 (and probe P)", "b26426a", "2026-12-22 00:56:58", ("P", "E3"
        ("F, G", "43296de", "2026-12-23 22:53:01", ("F", "G")),
        ("E9 replay rerun (harness fix)", "2a65d20", "2026-12-24 00:35:14", ("E9RERUN",)),
        ("H", "fd8ca19", "2026-12-25 02:48:53", ("H",)),
-       ("HR (Block H rerun)", "cbc3409", "2026-12-26 01:49:25", ("HR",))]
+       ("HR (Block H rerun)", "cbc3409", "2026-12-26 01:49:28", ("HR",))]
 prow = []
 for lab, h, t, blks in PRE:
     if blks == ("E9RERUN",):

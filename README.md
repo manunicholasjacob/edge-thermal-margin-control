@@ -9,7 +9,9 @@ Control Helps and When It Hurts").
 
 **Status, 26 December 2026:** a revised manuscript is in preparation; it is not under review. The
 December 2026 campaign (blocks E1 to E9, F, G, H and HR in `december-2026/`) is complete; its results are
-summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 (10.5281/zenodo.25631371) adds Block H and the analysis behind the revised manuscript.
+summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 (10.5281/zenodo.25631371) adds Block H.
+Release v3.2.0 adds Block HR (raw logs in `december-2026/results/logs_HR.tgz`, 1.4 MB) and the analysis behind the
+revised manuscript; its version DOI is listed in `CITATION.cff` once Zenodo has archived the release.
 
 ## December 2026 results
 
@@ -25,11 +27,11 @@ design and predictions were pushed before its first run (GitHub's server-side pu
 | F, G | `43296de` | 2026-12-23 22:53:01 | 2026-12-24 01:38:43 |
 | E9 replay rerun (harness fix) | `2a65d20` | 2026-12-24 00:35:14 | 2026-12-24 01:24:14 |
 | H | `fd8ca19` | 2026-12-25 02:48:53 | 2026-12-25 02:50:24 |
-| HR (Block H rerun) | `cbc3409` | 2026-12-26 01:49:25 | 2026-12-26 02:34:06 |
+| HR (Block H rerun) | `cbc3409` | 2026-12-26 01:49:28 | 2026-12-26 02:34:06 |
 
 Arm names used below: UNCAPPED (`equal`), SPLIT-DUTY (`admission`, equal split of the feedback budget as
 `cpu.max` quotas), CONVEX-DUTY (`convex`), REPLAY (`matched`), SHED (budget enforced as admitted request
-rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (Block H). Goodput counts requests completed within
+rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (Blocks H and HR). Goodput counts requests completed within
 2.5 times the tenant's solo median service time, per second, over the controlled window (20 s to 180 s).
 
 - **Enforcement (E3).** At the 53.9 C cap and medium load, SHED served 23.8 req/s within the SLA, SPLIT-DUTY
@@ -170,7 +172,7 @@ tenant-level convexity is redundant. Equal sharing dominates goodput and tails w
 binds; what the cap buys is temperature (roughly 4-5 C of T_max at high load); and under
 open-loop load, duty throttling converts thermal margin into queue depth, inflating p99 by an
 order of magnitude at medium load. No cap placement or arrival process reproduces the retracted
-result. The December 2026 campaign below supersedes the practical guidance drawn from this campaign.
+result. The December 2026 campaign above supersedes the practical guidance drawn from this campaign.
 
 **Correction, December 2026.** The single matched/convex goodput ratio of 1.01 in
 `paper/numbers_v3.tex` (`\npMatchRatio`) was described as holding where the cap binds. It does

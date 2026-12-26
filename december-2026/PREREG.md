@@ -283,7 +283,7 @@ in the record either way, labelled as run under a scaling governor.
 
 ## Note, 26 Dec 2026, after Block HR: outcome
 
-The Block HR note above was public at 2026-12-26 01:49:25 UTC (merge commit `5936068`); the first HR run
+The Block HR note above was public at 2026-12-26 01:49:28 UTC (merge commit `5936068`); the first HR run
 started at 02:34:06 UTC and the block ended at 03:29:18 UTC. All 16 runs completed in the registered
 order, every run passed the governor and clock checks, and no run was excluded. Scored as registered:
 R1 confirmed; R2 confirmed (cell (a), difference +2.4 req/s, p = 0.0001); R3 confirmed (cell (c),

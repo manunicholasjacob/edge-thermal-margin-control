@@ -1,6 +1,6 @@
 {
   "title": "A Thermal Cap Is a Queueing Decision: Request Dropping, Clock Limits and CPU Quotas for Multi-Tenant Inference on a Raspberry Pi 5",
-  "description": "Reproducible artifact for a pre-registered study of thermal-cap enforcement for multi-tenant inference on a Raspberry Pi 5: request shedding versus CPU-quota (cgroup cpu.max) throttling, a deadline-drop arm, a frequency-ceiling arm and per-tenant convex allocation. Version 3.1.0 adds Block H (16 runs: a frequency ceiling with a deadline drop against shedding) and the analysis behind the revised manuscript to the December 2026 campaign archived in version 3.0.0 (blocks E1 to E9, F and G; 408 runs): pre-registration with its commit history, harness, per-request and per-second logs (december-2026/results/logs_dec2026.tgz and logs_H.tgz), windowed analysis, model check and the verdict of every pre-registered prediction. The September 2026 campaign and its scripts are retained.",
+  "description": "Reproducible artifact for a pre-registered study of thermal-cap enforcement for multi-tenant inference on a Raspberry Pi 5: request shedding versus CPU-quota (cgroup cpu.max) throttling, a deadline-drop arm, a frequency-ceiling arm and per-tenant convex allocation. Version 3.2.0 adds Block HR (16 runs: Block H repeated with the CPU governor set to performance and checked around every run) and the analysis behind the revised manuscript. It holds the whole December 2026 campaign of 440 runs (blocks E1 to E9, F and G with two probe runs, 408 runs, first archived in version 3.0.0; Block H, a frequency ceiling with a deadline drop against shedding, 16 runs, first archived in version 3.1.0; Block HR, 16 runs): pre-registration with its commit history, harness, per-request and per-second logs (december-2026/results/logs_dec2026.tgz, logs_H.tgz and logs_HR.tgz), windowed analysis, model check and the verdict of every pre-registered prediction. The September 2026 campaign and its scripts are retained.",
   "upload_type": "software",
   "license": "mit",
   "access_right": "open",
@@ -30,5 +30,5 @@
       "scheme": "url"
     }
   ],
-  "version": "3.1.0"
+  "version": "3.2.0"
 }
