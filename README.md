@@ -125,9 +125,10 @@ Data and analysis (`december-2026/`): `results/logs_dec2026.tgz` (per-request an
 first 408 runs, calibration, campaign log), `results/logs_H.tgz` (the 16 Block H runs; extract next to the
 first archive), `results/logs_HR.tgz` (the 16 Block HR runs), `results/all_results3w.json` (windowed per-run analysis,
 `analyze3w.py`), `results/model_dec.json` and `results/model_dec_H.json` (queueing-model check and the Block H rerun, `model_dec.py`), `results/numbers_dec.tex`
-(every December number in the manuscript, `fill_dec.py`). To regenerate:
+(every December number in the manuscript, `fill_dec.py`). To regenerate (needs numpy, scipy and matplotlib):
 
 ```bash
+mkdir -p /tmp/dec
 tar xzf december-2026/results/logs_dec2026.tgz -C /tmp/dec   # logs/, calib.json, e1_profiles.json
 tar xzf december-2026/results/logs_H.tgz -C /tmp/dec         # logs/H_* (Block H)
 tar xzf december-2026/results/logs_HR.tgz -C /tmp/dec logs  # logs/HR_* (Block HR; its CAMPAIGN.log is in results/CAMPAIGN_HR.log)
@@ -138,6 +139,9 @@ python december-2026/pk_dec.py /tmp/dec all_results3w.json pk_dec.json
 python december-2026/fill_dec.py all_results3w.json /tmp/dec/calib.json /tmp/dec/e1_profiles.json model_dec.json numbers_dec.tex
 python december-2026/make_figs_dec.py all_results3w.json model_dec.json /tmp/dec/calib.json figures
 ```
+
+`december-2026/build_dec.sh /tmp/dec out` runs the same steps plus the three robustness checks whose macros close
+`numbers_dec.tex` (gate-flag exclusion, original window, counting from 60 s); its output matches the committed file.
 
 
 ## Correction notice (September 2026)
@@ -182,8 +186,8 @@ under the tight SLA is near zero for both controllers, so the comparison there i
 collapsed systems. `december-2026/numbers_pairs.tex` (from `december-2026/fill_pairs.py`) lists
 every pair with its thermal state. With proportional duty curves and equal per-tenant load, the
 convex allocator splits the budget equally by construction, so matched reproducing it in these
-data is expected rather than a finding. The request-level admission rule above was advice, not a
-tested result; experiment E3 in `december-2026/` tests it.
+data is expected rather than a finding. This campaign did not test request-level admission;
+experiment E3 in `december-2026/` does.
 
 The March 2026 logs and the superseded manuscript are retained under `legacy/` for provenance.
 
@@ -222,7 +226,7 @@ removed rather than kept alongside it. The bytes are unchanged.
 
 ## Reproduce
 
-Analysis needs only numpy:
+Analysis needs only numpy, and matplotlib for the figure:
 
 ```bash
 python scripts/fill_numbers.py       # numbers_v3.tex
@@ -232,7 +236,8 @@ python scripts/fill_energy.py        # numbers_energy.tex
 python scripts/gen_fig_matched.py
 ```
 
-The manuscript includes all four macro files, and they are committed here as generated. Running
+The manuscript reads the first three; `numbers_energy.tex` belongs to the September letter. All four are
+committed here as generated. Running
 the four commands above and then `git diff` is therefore the check: it comes back empty.
 
 An earlier version of this README said `fill_numbers.py` alone regenerated every number in the
