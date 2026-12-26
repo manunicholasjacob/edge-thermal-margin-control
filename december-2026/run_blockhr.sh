@@ -4,8 +4,7 @@
 #         analyze3w.py and calib.json.
 # Launch (does nothing until ~/blockhr/GO exists):
 #   setsid nohup bash ~/blockhr/run_blockhr.sh > ~/blockhr/run.out 2>&1 < /dev/null &
-# Order of gates: GO file, then the P15 chain (p15x/chain.sh) has exited, then ~/PI_HEAVY.lock (flock,
-# blocking), then an idle board. The original governor is read after the lock and restored at the end,
+# Order of gates: GO file, then ~/PI_HEAVY.lock (flock, blocking), then an idle board. The original governor is read after the lock and restored at the end,
 # with the frequency ceiling back at 2.4 GHz. Always writes ~/blockhr/HR_DONE.
 set -u
 D=/home/manu/blockhr; LOG=$D/run.log
@@ -26,11 +25,6 @@ rm -f $D/HR_DONE
 say "armed pid $$; waiting for $D/GO"
 until [ -e $D/GO ]; do sleep 60; done
 say "GO found"
-n=0
-while pgrep -f "p15x/chain.sh" > /dev/null; do
-  n=$((n+1)); [ $n -eq 1 ] && say "waiting for the P15 chain to finish"; sleep 120
-done
-say "P15 chain not running"
 exec 9> /home/manu/PI_HEAVY.lock
 flock 9
 trap finish EXIT
