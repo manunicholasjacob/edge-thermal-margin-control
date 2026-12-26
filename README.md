@@ -56,7 +56,7 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (
   set nor checked. Block HR repeated its 16 runs with the governor set to `performance` and read back around
   every run (all 16 passed, 0 seconds off the clock). From 60 s, DVFS+DROP was non-inferior to SHED in both
   cells (difference +2.4 [+1.8, +3.0] and -1.0 [-2.6, +0.6] req/s), and at k = 2 SHED again served more.
-  The start-up gap at the primary cap and high load was smaller than in Block H: between 20 and 60 s SHED
+  The start-up gap at the primary cap and high load was smaller than in Block H (exploratory): between 20 and 60 s SHED
   served 15.5 req/s within the SLA (3.8 in Block H) against DVFS+DROP's 30.9 (31.5), its queues reached 91
   requests at most, and the full-window difference was +3.1 [+1.2, +5.0] req/s.
   The one failed prediction (R5): with the clock fixed, SHED completed fewer requests per second than in
