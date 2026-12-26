@@ -200,7 +200,7 @@ mac("ColocTotal", sum(coloc.values()) if all(coloc.values()) else None)
 mac("XstarPrimary", XS["primary"], "{:.2f}"); mac("XstarTight", XS["tight"], "{:.2f}")
 mac("XstarShare", XS["primary"] / 3, "{:.2f}"); mac("XstarShareTight", XS["tight"] / 3, "{:.2f}")
 dec_runs = [r for r in R.values() if r["config"]["block"] in
-            ("P", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "F", "G", "H")]
+            ("P", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "F", "G", "H", "HR")]
 mac("RunsTotal", len(dec_runs), "{:d}")
 gfail = [r for r in dec_runs if not r["config"].get("gate_ok", True)]
 mac("GateFailN", len(gfail), "{:d}")
@@ -329,6 +329,8 @@ for load, L in (("med", "Med"), ("high", "High"), ("extreme", "Ext")):
     mac(f"EthreeShedRejShare{L}", rej / (rej + late) * 100 if rej is not None else None, "{:.0f}")
     mac(f"EthreeShedMetServed{L}", mean(s, lambda r: r["goodput_tight"] / r["throughput"] * 100), "{:.0f}")
 bind = [r for l in ("high", "extreme") for r in sel("E3", load=l, mode="shed")]
+# period over work for ResNet-18 at the 100 ms period: SHED service time, and uncapped at high and extreme load
+mac("PwRes", 100.0 / float(np.median([ten(r, "resnet18")["svc_med_ms"] for l in ("med", "high", "extreme") for r in sel("E3", load=l, mode="shed")])), "{:.2f}")
 mac("EthreeShedBindGpLo", lo(bind, gp)); mac("EthreeShedBindGpHi", hi(bind, gp))
 _absb = bind + sel("F", cap_name="primary", load="high", arm="SHED") + sel("H", cap_name="primary", load="high", arm="SHED")
 mac("AbsShedLo", lo(_absb, gp), "{:.0f}"); mac("AbsShedHi", hi(_absb, gp), "{:.0f}")
@@ -336,6 +338,8 @@ mac("AbsShedLostLo", lo(_absb, lost), "{:.0f}"); mac("AbsShedLostHi", hi(_absb, 
 _alld = [r for r in R.values() if r["config"]["block"] != "P" and r["config"].get("start_temp_c") is not None]
 mac("StartTmin", min(r["config"]["start_temp_c"] for r in _alld), "{:.1f}")
 mac("StartTmax", max(r["config"]["start_temp_c"] for r in _alld), "{:.1f}")
+_W = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+mac("GateFailWord", _W[len(gfail)].capitalize() if len(gfail) < 10 else str(len(gfail)))
 mac("StartBelowIdleN", sum(1 for r in _alld if r["config"]["start_temp_c"] < CAL["idle_temp_c"] - 2), "{:d}")
 mac("RunsBlocks", len(_alld) if all(r["config"].get("start_temp_c") is not None for r in R.values() if r["config"]["block"] != "P") else None, "{:d}")
 bind_a = [r for l in ("high", "extreme") for r in sel("E3", load=l, mode="admission")]
@@ -528,6 +532,9 @@ for blk in ("E1", "E4", "E5"):
         hot += tm(c) > tm(r)
         dT.append(tm(c) - tm(r))
 mac("PairN", npair, "{:d}"); mac("PairCvxWins", pw, "{:d}"); mac("PairCvxHotter", hot, "{:d}")
+mac("PairCvxMoreCpu", sum(1 for blk in ("E1", "E4", "E5") for r in sel(blk, mode="matched")
+    if r["config"]["run_id"].replace("_matched", "_convex") in R and
+    R[r["config"]["run_id"].replace("_matched", "_convex")]["controller"]["util_mean"] > r["controller"]["util_mean"]), "{:d}")
 mac("PairDTmax", max(dT) if dT else None, "{:.2f}"); mac("PairDTmed", float(np.median(dT)) if dT else None, "{:.2f}")
 mac("PairSignP", sign_p([1 if i < pw else -1 for i in range(npair)]) if npair else None, "{:.1g}")
 mt = [r for blk in ("E1", "E4", "E5") for r in sel(blk, mode="matched")]
@@ -744,8 +751,14 @@ mac("ModelDvfsOver", sum(1 for x in dv_e if x > 0), "{:d}"); mac("ModelDvfsN", l
 # settled shares and the two co-location factors
 medrs = sel("E3", load="med", mode="admission") + sel("E2", load="med", seed_factor=1.0, ki=0.05) + sel("F", cap_name="primary", load="med", arm="SPLITDUTY")
 mac("XsetMedShare", float(np.median(vals(medrs, bud))) / 3 if medrs else None, "{:.2f}")
+_med3 = sel("E3", load="med", mode="admission")
+mac("XsetMedShareEthree", float(np.median(vals(_med3, bud))) / 3 if _med3 else None, "{:.2f}")
+mac("XsetMedN", len(medrs), "{:d}")
 hirs = sel("E3", load="high", mode="admission") + sel("E3", load="extreme", mode="admission")
 mac("XsetHighShare", float(np.median(vals(hirs, bud))) / 3 if hirs else None, "{:.2f}")
+_later = sel("E8", mode="admission") + sel("F", cap_name="primary", load="high", arm="SPLITDUTY")
+mac("XsetHighLaterLo", min(vals(_later, bud)) / 3 if _later else None, "{:.2f}")
+mac("XsetHighLaterHi", max(vals(_later, bud)) / 3 if _later else None, "{:.2f}")
 cu = solo_total / cap_total if cap_total else None
 mac("ColocUnc", cu, "{:.2f}"); mac("FloorUnc", cu / K if cu else None, "{:.2f}")
 mac("ShedStableXUnc", 1 / cu if cu else None, "{:.2f}")
@@ -755,18 +768,20 @@ mac("EtwoMedFbUsedHi", hi(medfb2, lambda r: r["controller"]["util_mean"] / 25), 
 mac("EtwoMedFbBudLo", lo(medfb2, bud), "{:.2f}"); mac("EtwoMedFbBudHi", hi(medfb2, bud), "{:.2f}")
 eqm = sel("E3", load="med", mode="equal")
 mac("EthreeEqMedTmLo", lo(eqm, tm), "{:.2f}"); mac("EthreeEqMedTmHi", hi(eqm, tm), "{:.2f}")
-# fluid bound for the lossless-until-full FIFO (cap 500) under SPLIT-DUTY at high load
+# full-queue wait estimate for the FIFO (cap 500) under SPLIT-DUTY at high load: 500 mean service times
 e8a = sel("E8", mode="admission")
 if e8a:
-    rb = [500 * ten(r, "resnet18")["svc_med_ms"] / 1000 for r in e8a]
+    rb = [500 * ten(r, "resnet18")["svc_mean_ms"] / 1000 for r in e8a]
     rp_ = [ten(r, "resnet18")["p99_ms"] / 1000 for r in e8a]
+    _rl, _rh = f"{min(rb):.0f}", f"{max(rb):.0f}"
+    mac("FluidResBound", _rl if _rl == _rh else f"{_rl} to {_rh}")
     mac("FluidResBoundLo", min(rb), "{:.0f}"); mac("FluidResBoundHi", max(rb), "{:.0f}")
     mac("FluidResPnnLo", min(rp_), "{:.0f}"); mac("FluidResPnnHi", max(rp_), "{:.0f}")
     fill_t = [500 / max(ten(r, "resnet18")["arr_rate"] - ten(r, "resnet18")["throughput"], 1e-6) for r in e8a]
     mac("FluidResFillLo", min(fill_t), "{:.0f}"); mac("FluidResFillHi", max(fill_t), "{:.0f}")
 e3a = sel("E3", load="high", mode="admission")
 if e3a:
-    mb = [500 * ten(r, "mnv2")["svc_med_ms"] / 1000 for r in e3a]
+    mb = [500 * ten(r, "mnv2")["svc_mean_ms"] / 1000 for r in e3a]
     mp_ = [ten(r, "mnv2")["p99_ms"] / 1000 for r in e3a]
     mac("FluidMnvBoundLo", min(mb), "{:.0f}"); mac("FluidMnvBoundHi", max(mb), "{:.0f}")
     mac("FluidMnvPnnLo", min(mp_), "{:.0f}"); mac("FluidMnvPnnHi", max(mp_), "{:.0f}")
@@ -918,6 +933,35 @@ def _startup(run_id):
             if 20 <= float(r["t_s"]) < 60:
                 qmax = max(qmax, int(r["qdepth"]))
     return bmax, tmax, qmax
+# clock below the frequency ceiling, one-second controller samples (Block H ran with a load-following governor)
+_nb = {True: [0, 0], False: [0, 0]}
+for r in R.values():
+    p_ = _os2.path.join(_ROOT, "logs", r["config"]["run_id"], "controller.csv")
+    if _os2.path.exists(p_):
+        for x in _csv.DictReader(open(p_)):
+            k_ = _nb[r["config"]["block"] == "H"]
+            k_[0] += float(x["freq_mhz"]) < float(x.get("fmax_mhz") or 2400) - 1
+            k_[1] += 1
+mac("HClockBelowN", f"{_nb[True][0]:,}"); mac("HClockTicks", f"{_nb[True][1]:,}")
+mac("OtherClockBelowN", f"{_nb[False][0]:,}"); mac("OtherClockTicks", f"{_nb[False][1]:,}")
+def _first40(r):
+    n = 0
+    for i, m in enumerate(r["config"]["models"]):
+        lim = K * CAL["models"][m]["solo_med_ms"]
+        for x in _csv.DictReader(open(_os2.path.join(_ROOT, "logs", r["config"]["run_id"], f"latency_t{i}_{m}.csv"))):
+            n += 20 <= float(x["t_s"]) < 60 and float(x["latency_ms"]) <= lim
+    return n / 40.0
+_fs = sel("F", cap_name="primary", load="high", arm="SHED")
+if _fs and _os2.path.isdir(_os2.path.join(_ROOT, "logs", _fs[0]["config"]["run_id"])):
+    mac("FcShedGpFirst", float(np.mean([_first40(r) for r in _fs])))
+    _lt, _n5 = [], 0
+    for r in _fs:
+        for i, m in enumerate(r["config"]["models"]):
+            t5 = [float(x["t_s"]) for x in _csv.DictReader(open(_os2.path.join(_ROOT, "logs", r["config"]["run_id"], f"latency_t{i}_{m}.csv")))
+                  if 20 <= float(x["t_s"]) < 180 and float(x["latency_ms"]) > 500]
+            _lt += t5
+    mac("FcShedSlowN", len(_lt), "{:,d}"); mac("FcShedSlowLate", sum(1 for t in _lt if t >= 60), "{:d}")
+    mac("FcShedSlowLast", max(_lt) if _lt else None, "{:.0f}")
 _TS, _TS1 = {}, {}
 def _tmean(run_id, a, b):
     C = list(_csv.DictReader(open(_os2.path.join(_ROOT, "logs", run_id, "controller.csv"))))
@@ -965,8 +1009,25 @@ if _mh and _os2.path.exists(_mh):
             mac(f"H{c}ModelUnc", mu); mac(f"H{c}ModelShed", ms)
             mac(f"H{c}ModelMiss", meas - HPRED[c]); mac(f"H{c}ModelClock", mu - HPRED[c])
             mac(f"H{c}ModelClockPct", (mu - HPRED[c]) / (meas - HPRED[c]) * 100, "{:.0f}")
+            if all("unc_clock" in MH[i] for i in ids):
+                mc = float(np.mean([MH[i]["unc_clock"] for i in ids])); msc = float(np.mean([MH[i]["shed_clock"] for i in ids]))
+                mac(f"H{c}ModelUncClock", mc); mac(f"H{c}ModelShedClock", msc)
+                mac(f"H{c}ModelClockPctLogged", (mc - HPRED[c]) / (meas - HPRED[c]) * 100, "{:.0f}")
 mac("HcTdiffSixty", (_TS[("c", "Shed")] - _TS[("c", "Dd")]) if ("c", "Shed") in _TS and ("c", "Dd") in _TS else None, "{:.2f}")
 mac("HcTdiffFirst", (_TS1[("c", "Shed")] - _TS1[("c", "Dd")]) if ("c", "Shed") in _TS1 and ("c", "Dd") in _TS1 else None, "{:.2f}")
+def _last_over(run_id, x):
+    C = list(_csv.DictReader(open(_os2.path.join(_ROOT, "logs", run_id, "controller.csv"))))
+    t = [float(r["t_s"]) for r in C if float(r["budget"]) / 3 > x]
+    return max(t) if t else None
+_xs = 1 / max(cf.values()) if all(cf.values()) else None
+if _xs:
+    _e3 = [_last_over(r["config"]["run_id"], round(_xs, 2)) for r in sel("E3", load="med", mode="shed")]
+    _e3 = [v for v in _e3 if v is not None]
+    mac("ShedOverEthreeN", len(_e3), "{:d}")
+    mac("ShedOverEthreeLo", min(_e3) if _e3 else None, "{:.0f}"); mac("ShedOverEthreeHi", max(_e3) if _e3 else None, "{:.0f}")
+    _hh = [_last_over(r["config"]["run_id"], round(_xs, 2)) for r in sel("H", cap_name="primary", load="high", arm="SHED")]
+    _hh = [v for v in _hh if v is not None]
+    mac("ShedOverHHi", max(_hh) if _hh else None, "{:.0f}")
 mac("TableH", ("%\n" + "\n".join(hrows)) if hrows else (PENDING + " \\\\"))
 # ------------------------------------------------------------------ verdict table
 V = []                 # (block, criterion, observed, verdict)
@@ -1161,6 +1222,7 @@ if e9c:
     per_arr = [ten(r, "mnv2")["goodput_tight"] / ten(r, "mnv2")["arr_rate"] * 100 for r in e9c]
     mac("EnineLightPctMean", float(np.mean(per)), "{:.1f}")
     mac("EnineLightPctList", ", ".join(f"{x:.1f}" for x in sorted(per)))
+    mac("EnineLightRunsAboveW", _W[sum(1 for x in per if x >= 80)])
     mac("EnineLightRunsAbove", sum(1 for x in per if x >= 80), "{:d}")
     _f60 = sys.argv[1].replace("all_results3w.json", "all_results3w_from60.json")
     if _os2.path.exists(_f60):
@@ -1260,6 +1322,90 @@ h4 = [(c, HPRED[c], mean(d_, gp)) for c, (d_, s_) in hres.items() if d_]
 V.append(("H", "H4: model prediction for DVFS+DROP within 3\\,req/s of the measured cell mean",
           "; ".join(f"({c}) predicted {p_:.1f}, measured {m_:.1f}" for c, p_, m_ in h4) if len(h4) == 2 else PENDING,
           verdict(all(abs(p_ - m_) <= 3 for _, p_, m_ in h4)) if len(h4) == 2 else PENDING))
+# ------------------------------------------------------------------ Block HR (PREREG.md note of 25 Dec 2026)
+# Block H repeated under a verified performance governor; predictions R1 to R6 as registered
+_hr = sel("HR")
+if _hr:
+    from scipy import stats as _sst
+    # R2 to R6 are registered on the 60 to 180 s window, so every variant reads the same from-60 file
+    _f60hr = _os2.path.join(_os2.path.dirname(_os2.path.abspath(sys.argv[1])), "all_results3w_from60.json")
+    R60h = json.load(open(_f60hr)) if _os2.path.exists(_f60hr) else {}
+    def _off(r):
+        n = 0
+        C = list(_csv.DictReader(open(_os2.path.join(_ROOT, "logs", r["config"]["run_id"], "controller.csv"))))
+        for x in C:
+            if float(x["t_s"]) < 20:
+                continue
+            f, m = float(x["freq_mhz"]), float(x["fmax_mhz"])
+            if (r["config"]["arm"] == "SHED" and f < 2400) or (r["config"]["arm"] == "DVFSDROP" and abs(f - m) > 50):
+                n += 1
+        return n
+    offs = {r["config"]["run_id"]: _off(r) for r in _hr}
+    mac("HROffClockN", sum(offs.values()), "{:d}")
+    gov_ok = [r for r in _hr if r["config"].get("governor_before") == ["performance"] and r["config"].get("governor_after") == ["performance"]
+              and not r["config"].get("governor_deviations") and str(r["config"].get("clock_check", "")).startswith("0 of")]
+    mac("HRGovOkN", len(gov_ok), "{:d}"); mac("HRN", len(_hr), "{:d}")
+    mac("HRPushTime", "2026-12-26 01:49:25 UTC")
+    mac("HRFirstRun", min(r["config"]["ts"] for r in _hr).replace("T", " ").replace("Z", " UTC"))
+    HREG = {"a": {"thr": 27.4, "Dd": 26.5, "Shed": 24.4}, "c": {"thr": 33.6, "Dd": 29.4, "Shed": 27.9}}   # registered Block H values
+    hrrows, r2r3, r4, r5, r6 = [], {}, [], [], []
+    g60h = lambda r: R60h[r["config"]["run_id"]]["goodput_tight"]
+    for c, cap, load, lab in (("a", "tight", "med", "(a) tight cap, medium"), ("c", "primary", "high", "(c) primary cap, high")):
+        D = {r["config"]["rep"]: r for r in sel("HR", cap_name=cap, load=load, arm="DVFSDROP")}
+        S = {r["config"]["rep"]: r for r in sel("HR", cap_name=cap, load=load, arm="SHED")}
+        reps = sorted(set(D) & set(S))
+        for arm, A, X in (("DVFSDROP", "Dd", D), ("SHED", "Shed", S)):
+            rs = list(X.values())
+            mac(f"HR{c}{A}Gp", mean(rs, gp))
+            if R60h:
+                mac(f"HR{c}{A}GpSixty", float(np.mean([g60h(r) for r in rs])))
+                mac(f"HR{c}{A}ThrSixty", float(np.mean([R60h[r["config"]["run_id"]]["throughput"] for r in rs])))
+            hrrows.append(f"{lab if arm == 'DVFSDROP' else ''} & {'DVFS+DROP' if arm == 'DVFSDROP' else 'SHED'} & {len(rs)} & {cell(rs, gp)} & "
+                          f"{rng_s(rs, lambda r: r['throughput'])} & {rng_s(rs, p99, 2)} & {rng_s(rs, tm, 2)} & {rng_s(rs, lost, 0)} & "
+                          f"{sum(offs[r['config']['run_id']] for r in rs)} \\\\")
+        if R60h and reps:
+            d = [g60h(D[k]) - g60h(S[k]) for k in reps]
+            ci = boot_ci(d)
+            mac(f"HR{c}DiffSixty", float(np.mean(d))); mac(f"HR{c}DiffSixtyLo", ci[0]); mac(f"HR{c}DiffSixtyHi", ci[1])
+            mac(f"HR{c}DiffSixtyPos", sum(1 for x in d if x > 0), "{:d}")
+            m_ = 0.1 * float(np.mean([g60h(S[k]) for k in reps]))
+            se = float(np.std(d, ddof=1) / np.sqrt(len(d)))
+            pv = float(1 - _sst.t.cdf((np.mean(d) + m_) / se, len(d) - 1))
+            mac(f"HR{c}NonInfP", pv, "{:.4f}" if pv < 0.001 else "{:.3f}")
+            r2r3[c] = (float(np.mean(d)), pv)
+            for kk, kn in (("2.0", "Two"), ("1.5", "OneFive")):
+                dk = [R60h[D[k]["config"]["run_id"]]["goodput_k"][kk] - R60h[S[k]["config"]["run_id"]]["goodput_k"][kk] for k in reps]
+                mac(f"HR{c}DiffK{kn}", float(np.mean(dk)))
+            sk = float(np.mean([R60h[S[k]["config"]["run_id"]]["goodput_k"]["2.0"] for k in reps]))
+            dk2 = float(np.mean([R60h[D[k]["config"]["run_id"]]["goodput_k"]["2.0"] for k in reps]))
+            mac(f"HR{c}ShedKTwo", sk); mac(f"HR{c}DdKTwo", dk2)
+            r4.append((c, sk, dk2))
+            sthr = float(np.mean([R60h[S[k]["config"]["run_id"]]["throughput"] for k in reps]))
+            r5.append((c, sthr, HREG[c]["thr"]))
+            for arm, A, X in (("DVFSDROP", "Dd", D), ("SHED", "Shed", S)):
+                v = float(np.mean([g60h(r) for r in X.values()]))
+                r6.append((c, A, v, HREG[c][A]))
+    mac("TableHR", "%\n" + "\n".join(hrrows))
+    fails = [c for c, (dm, pv) in r2r3.items() if not pv < 0.05]
+    mac("HRNonInfFailCells", "both cells" if len(fails) == 2 else (f"cell ({fails[0]})" if fails else "neither cell"))
+    _lab = lambda c: f"({c})"
+    V.append(("HR", "R1: every Block HR run passes the governor and clock checks; no ABORT",
+              f"{len(gov_ok)} of {len(_hr)} runs; {sum(offs.values())} controlled seconds off the clock", verdict(len(gov_ok) == len(_hr) and sum(offs.values()) == 0)))
+    for c, nm in (("a", "R2"), ("c", "R3")):
+        if c in r2r3:
+            dm, pv = r2r3[c]
+            V.append(("HR", f"{nm}: cell ({c}), from 60\\,s, DVFS+DROP non-inferior to SHED (margin 10\\% of SHED, $p<0.05$)",
+                      f"difference {dm:+.1f}\\,req/s, $p={pv:.4f}$ ($n=4$+4)" if pv < 0.001 else f"difference {dm:+.1f}\\,req/s, $p={pv:.3f}$ ($n=4$+4)", verdict(pv < 0.05)))
+    if len(r4) == 2:
+        V.append(("HR", "R4: at $k = 2$, from 60\\,s, SHED's mean goodput exceeds DVFS+DROP's in both cells",
+                  "; ".join(f"{_lab(c)} {sk:.1f} vs {dk:.1f}\\,req/s" for c, sk, dk in r4), verdict(all(sk > dk for _, sk, dk in r4))))
+    if len(r5) == 2:
+        V.append(("HR", "R5: SHED's completed rate from 60\\,s at least its Block H value in both cells",
+                  "; ".join(f"{_lab(c)} {x:.1f} vs {y:.1f}\\,req/s" for c, x, y in r5), verdict(all(x >= y for _, x, y in r5))))
+    if len(r6) == 4:
+        V.append(("HR", "R6: each arm's tight-SLA goodput from 60\\,s within 10\\% of its Block H cell mean",
+                  "; ".join(f"{_lab(c)} {'DVFS+DROP' if A == 'Dd' else 'SHED'} {v:.1f} vs {ref:.1f}" for c, A, v, ref in r6),
+                  verdict(all(abs(v / ref - 1) <= 0.10 for *_, v, ref in r6))))
 vrows = [f"{b} & {c} & {o} & {v} \\\\" for b, c, o, v in V]
 mac("TableVerdicts", "%\n" + "\n".join(vrows))
 cnt = {k: sum(1 for *_, v in V if v.startswith(k)) for k in ("CONFIRMED", "FAILED", "PARTIAL", "NOT")}
@@ -1276,7 +1422,8 @@ PRE = [("E1, E2, E3 (and probe P)", "b26426a", "2026-12-22 00:56:58", ("P", "E3"
        ("E9", "85c3896", "2026-12-23 21:51:53", ("E9",)),
        ("F, G", "43296de", "2026-12-23 22:53:01", ("F", "G")),
        ("E9 replay rerun (harness fix)", "2a65d20", "2026-12-24 00:35:14", ("E9RERUN",)),
-       ("H", "fd8ca19", "2026-12-25 02:48:53", ("H",))]
+       ("H", "fd8ca19", "2026-12-25 02:48:53", ("H",)),
+       ("HR (Block H rerun)", "cbc3409", "2026-12-26 01:49:25", ("HR",))]
 prow = []
 for lab, h, t, blks in PRE:
     if blks == ("E9RERUN",):
@@ -1293,7 +1440,9 @@ for lab, h, t, blks in PRE:
         n_pending[0] += 1
 mac("TablePrereg", "%\n" + "\n".join(prow))
 
-open(OUTF, "w", newline="\n").write("\n".join(out) + "\n")
+import re as _re
+_minus = lambda s: _re.sub(r"(?<![\w.\-])-(?=\d)", r"\\ensuremath{-}", s)      # typeset minus signs
+open(OUTF, "w", newline="\n").write("\n".join([out[0]] + [_minus(l) for l in out[1:]]) + "\n")
 
 
 def md(t):

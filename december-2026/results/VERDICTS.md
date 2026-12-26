@@ -42,3 +42,9 @@ C/R/S: CONVEX-DUTY, REPLAY, SPLIT-DUTY. Grading is strict: a criterion that fail
 | H | H2: cell (c), DVFS+DROP goodput below SHED's (same session) | 29.9 vs 21.9 req/s (n=4+4) | FAILED |
 | H | H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5 C | (a) 30.2 vs 27.2 req/s, 50.43 vs 50.69 C; (c) 37.3 vs 36.2 req/s, 53.51 vs 54.09 C | FAILED |
 | H | H4: model prediction for DVFS+DROP within 3 req/s of the measured cell mean | (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 | FAILED |
+| HR | R1: every Block HR run passes the governor and clock checks; no ABORT | 16 of 16 runs; 0 controlled seconds off the clock | CONFIRMED |
+| HR | R2: cell (a), from 60 s, DVFS+DROP non-inferior to SHED (margin 10% of SHED, p<0.05) | difference +2.4 req/s, p=0.0001 (n=4+4) | CONFIRMED |
+| HR | R3: cell (c), from 60 s, DVFS+DROP non-inferior to SHED (margin 10% of SHED, p<0.05) | difference -1.0 req/s, p=0.018 (n=4+4) | CONFIRMED |
+| HR | R4: at k = 2, from 60 s, SHED's mean goodput exceeds DVFS+DROP's in both cells | (a) 20.5 vs 19.1 req/s; (c) 25.1 vs 19.1 req/s | CONFIRMED |
+| HR | R5: SHED's completed rate from 60 s at least its Block H value in both cells | (a) 23.0 vs 27.4 req/s; (c) 31.0 vs 33.6 req/s | FAILED |
+| HR | R6: each arm's tight-SLA goodput from 60 s within 10% of its Block H cell mean | (a) DVFS+DROP 24.5 vs 26.5; (a) SHED 22.1 vs 24.4; (c) DVFS+DROP 27.1 vs 29.4; (c) SHED 28.1 vs 27.9 | CONFIRMED |

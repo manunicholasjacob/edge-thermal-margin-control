@@ -13,14 +13,14 @@
 \newcommand{\ndXstarTight}{1.09}
 \newcommand{\ndXstarShare}{0.48}
 \newcommand{\ndXstarShareTight}{0.36}
-\newcommand{\ndRunsTotal}{424}
+\newcommand{\ndRunsTotal}{440}
 \newcommand{\ndGateFailN}{5}
 \newcommand{\ndGateFailStartLo}{47.95}
 \newcommand{\ndGateFailStartHi}{48.50}
 \newcommand{\ndGateFailWaitMax}{15}
 \newcommand{\ndGateTarget}{48.3}
 \newcommand{\ndGateFailList}{\texttt{E1\_\allowbreak{}profA\_\allowbreak{}poisson\_\allowbreak{}custom\_\allowbreak{}equal\_\allowbreak{}tight\_\allowbreak{}r4}, \texttt{E3\_\allowbreak{}hetero\_\allowbreak{}poisson\_\allowbreak{}med\_\allowbreak{}shed\_\allowbreak{}r4}, \texttt{E5\_\allowbreak{}profB\_\allowbreak{}poisson\_\allowbreak{}custom\_\allowbreak{}admission\_\allowbreak{}tight\_\allowbreak{}per10ms\_\allowbreak{}r1}, \texttt{E6\_\allowbreak{}homo\_\allowbreak{}poisson\_\allowbreak{}med\_\allowbreak{}admission\_\allowbreak{}r3}, \texttt{E9\_\allowbreak{}profA\_\allowbreak{}poisson\_\allowbreak{}custom\_\allowbreak{}convex\_\allowbreak{}floor40\_\allowbreak{}r2}}
-\newcommand{\ndArrBiasLo}{-0.2}
+\newcommand{\ndArrBiasLo}{\ensuremath{-}0.2}
 \newcommand{\ndArrBiasHi}{2.2}
 \newcommand{\ndColocMean}{1.20}
 \newcommand{\ndTableRho}{%
@@ -129,6 +129,7 @@ extreme & SHED & 4 & 30.3 [29.5, 31.0] & 31.8 [31.3, 32.3] & 31.4 to 32.1 & 0.36
 \newcommand{\ndEthreePermExt}{0.029}
 \newcommand{\ndEthreeShedRejShareExt}{96}
 \newcommand{\ndEthreeShedMetServedExt}{95}
+\newcommand{\ndPwRes}{0.64}
 \newcommand{\ndEthreeShedBindGpLo}{27.9}
 \newcommand{\ndEthreeShedBindGpHi}{30.8}
 \newcommand{\ndAbsShedLo}{21}
@@ -137,8 +138,9 @@ extreme & SHED & 4 & 30.3 [29.5, 31.0] & 31.8 [31.3, 32.3] & 31.4 to 32.1 & 0.36
 \newcommand{\ndAbsShedLostHi}{54}
 \newcommand{\ndStartTmin}{39.7}
 \newcommand{\ndStartTmax}{48.5}
+\newcommand{\ndGateFailWord}{Five}
 \newcommand{\ndStartBelowIdleN}{1}
-\newcommand{\ndRunsBlocks}{422}
+\newcommand{\ndRunsBlocks}{438}
 \newcommand{\ndEthreeAdmBindPnnLo}{46}
 \newcommand{\ndEthreeAdmBindPnnHi}{91}
 \newcommand{\ndEthreeAdmBindGpHi}{0.01}
@@ -409,6 +411,7 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
 \newcommand{\ndPairN}{48}
 \newcommand{\ndPairCvxWins}{43}
 \newcommand{\ndPairCvxHotter}{46}
+\newcommand{\ndPairCvxMoreCpu}{48}
 \newcommand{\ndPairDTmax}{3.52}
 \newcommand{\ndPairDTmed}{1.50}
 \newcommand{\ndPairSignP}{1e-08}
@@ -577,7 +580,7 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
 \newcommand{\ndFaDvfsPnn}{1.75}
 \newcommand{\ndFaDvfsLost}{0}
 \newcommand{\ndFaDvfsExc}{33}
-\newcommand{\ndFaCapCost}{-1.9}
+\newcommand{\ndFaCapCost}{\ensuremath{-}1.9}
 \newcommand{\ndFaCapCostPermP}{0.029}
 \newcommand{\ndFaQueueCost}{20.3}
 \newcommand{\ndFaQueueCostPermP}{0.029}
@@ -619,7 +622,7 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
 \newcommand{\ndFbCapCostPermP}{0.057}
 \newcommand{\ndFbQueueCost}{13.3}
 \newcommand{\ndFbQueueCostPermP}{0.029}
-\newcommand{\ndFbActCost}{-7.2}
+\newcommand{\ndFbActCost}{\ensuremath{-}7.2}
 \newcommand{\ndFbActCostPermP}{0.029}
 \newcommand{\ndFbDvfsGain}{5.2}
 \newcommand{\ndFbDvfsGainPermP}{0.143}
@@ -653,13 +656,13 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
 \newcommand{\ndFcDvfsPnn}{27.71}
 \newcommand{\ndFcDvfsLost}{3}
 \newcommand{\ndFcDvfsExc}{25}
-\newcommand{\ndFcCapCost}{-8.0}
+\newcommand{\ndFcCapCost}{\ensuremath{-}8.0}
 \newcommand{\ndFcCapCostPermP}{0.029}
 \newcommand{\ndFcQueueCost}{26.6}
 \newcommand{\ndFcQueueCostPermP}{0.029}
 \newcommand{\ndFcActCost}{0.7}
 \newcommand{\ndFcActCostPermP}{0.714}
-\newcommand{\ndFcDvfsGain}{-0.0}
+\newcommand{\ndFcDvfsGain}{\ensuremath{-}0.0}
 \newcommand{\ndFcDvfsGainPermP}{1.000}
 \newcommand{\ndTableF}{%
 (a) tight cap, medium & UNCAPPED & 4 & 21.9 [20.8, 23.0] & 32.9 to 33.7 & 20.5 to 22.1 & 35.4 to 35.9 & 0.81 to 1.08 & 52.46 to 53.69 & 3.30 to 4.40 & 0 & n/a \\
@@ -671,7 +674,7 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
 \addlinespace[2pt]
 (b) primary cap, medium & UNCAPPED & 4 & 22.1 [21.3, 22.9] & 33.0 to 33.7 & 20.8 to 22.4 & 35.4 to 35.9 & 0.82 to 1.04 & 53.22 to 54.16 & 0.65 to 1.75 & 0 & n/a \\
  & SPLIT-DUTY & 4 & 15.8 [8.3, 23.3] & 16.8 to 33.2 & 0.0 to 22.1 & 34.0 to 35.4 & 1.07 to 9.40 & 53.16 to 54.01 & 0.65 to 1.20 & 0 & 1 of 4 \\
- & SPLIT-DUTY+DROP & 4 & 29.1 [28.8, 29.4] & 31.2 to 31.6 & 28.1 to 29.9 & 31.2 to 31.6 & 0.35 to 0.35 & 52.39 to 52.96 & -0.45 to 0.65 & 12 & 4 of 4 \\
+ & SPLIT-DUTY+DROP & 4 & 29.1 [28.8, 29.4] & 31.2 to 31.6 & 28.1 to 29.9 & 31.2 to 31.6 & 0.35 to 0.35 & 52.39 to 52.96 & \ensuremath{-}0.45 to 0.65 & 12 & 4 of 4 \\
  & SHED & 4 & 21.9 [21.2, 22.6] & 32.8 to 33.7 & 20.5 to 23.0 & 35.2 to 35.9 & 0.81 to 1.08 & 53.06 to 53.78 & 0.65 to 1.20 & 0 to 1 & 1 of 4 \\
  & SHED-NOCAP & 4 & 22.6 [22.3, 22.9] & 33.2 to 33.7 & 21.8 to 22.8 & 35.1 to 35.6 & 0.60 to 0.65 & 52.48 to 53.21 & 0.10 to 1.20 & 1 & n/a \\
  & DVFS & 4 & 21.0 [20.4, 21.7] & 32.3 to 33.3 & 17.9 to 21.4 & 35.4 to 35.9 & 0.86 to 1.12 & 53.02 to 53.53 & 0.65 & 0 & 2 of 4 \\
@@ -683,9 +686,9 @@ tight, B & CONVEX-DUTY & 14.6 & 1.5 to 3.2 & 0.0 & 0.13 & 50.68 to 50.76 & 23 to
  & SHED-NOCAP & 4 & 19.2 [18.4, 20.1] & 37.8 to 38.0 & 19.3 to 21.2 & 41.9 to 42.0 & 0.63 to 0.69 & 55.72 to 56.53 & 3.40 to 4.50 & 16 to 16 & n/a \\
  & DVFS & 4 & 0.0 [0.0, 0.0] & 0.0 to 0.2 & 0.0 & 42.1 to 43.1 & 24.59 to 30.06 & 53.94 to 53.97 & 0.65 & 2 to 3 & 0 of 4 \\}
 \newcommand{\ndTableFdecomp}{%
-(a) tight cap, medium & -1.9 [-2.8, -1.0] & +20.3 [+16.3, +24.3] & +4.1 [+0.3, +7.9] & +12.7 [+10.1, +15.3] \\
+(a) tight cap, medium & \ensuremath{-}1.9 [\ensuremath{-}2.8, \ensuremath{-}1.0] & +20.3 [+16.3, +24.3] & +4.1 [+0.3, +7.9] & +12.7 [+10.1, +15.3] \\
 (b) primary cap, medium & n/a$^\ddagger$ & n/a$^\ddagger$ & n/a$^\ddagger$ & n/a$^\ddagger$ \\
-(c) primary cap, high & -8.0 [-9.3, -6.7] & +26.6 [+21.9, +31.2] & +0.7 [-4.2, +5.5] & 0.0 [0.0, 0.0] \\}
+(c) primary cap, high & \ensuremath{-}8.0 [\ensuremath{-}9.3, \ensuremath{-}6.7] & +26.6 [+21.9, +31.2] & +0.7 [\ensuremath{-}4.2, +5.5] & 0.0 [0.0, 0.0] \\}
 \newcommand{\ndFArrDiffMax}{0.00}
 \newcommand{\ndFGenLatePnnMax}{5.0}
 \newcommand{\ndFFanOnLo}{100}
@@ -898,20 +901,24 @@ extreme & SHED & 3 & 21.4 [6.4, 36.3] & 9.69 to 30.47 & 54.02 to 54.46 & 39 to 5
 \newcommand{\ndEnineBCvxTm}{53.66}
 \newcommand{\ndEnineBAdmTm}{53.12}
 \newcommand{\ndTableModelArms}{%
-DVFS & out-of-sample & 12 & 8 & 1.39 & -0.76 & 2.43 \\
-SPLIT-DUTY & out-of-sample & 41 & 12 & 0.93 & -0.13 & 2.15 \\
-SPLIT-DUTY+DROP & out-of-sample & 12 & 12 & 1.02 & -0.89 & 1.99 \\
+DVFS & out-of-sample & 12 & 8 & 1.39 & \ensuremath{-}0.76 & 2.43 \\
+SPLIT-DUTY & out-of-sample & 41 & 12 & 0.93 & \ensuremath{-}0.13 & 2.15 \\
+SPLIT-DUTY+DROP & out-of-sample & 12 & 12 & 1.02 & \ensuremath{-}0.89 & 1.99 \\
 SHED & consistency & 47 & 47 & 0.80 & +0.42 & 2.64 \\
 SHED-NOCAP & consistency & 12 & 12 & 0.69 & +0.69 & 1.23 \\
 UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndModelOosN}{32}
 \newcommand{\ndModelOosMAE}{1.08}
 \newcommand{\ndModelOosMax}{2.43}
-\newcommand{\ndModelDvfsBias}{-0.76}
+\newcommand{\ndModelDvfsBias}{\ensuremath{-}0.76}
 \newcommand{\ndModelDvfsOver}{4}
 \newcommand{\ndModelDvfsN}{12}
 \newcommand{\ndXsetMedShare}{0.56}
+\newcommand{\ndXsetMedShareEthree}{0.49}
+\newcommand{\ndXsetMedN}{12}
 \newcommand{\ndXsetHighShare}{0.48}
+\newcommand{\ndXsetHighLaterLo}{0.52}
+\newcommand{\ndXsetHighLaterHi}{0.60}
 \newcommand{\ndColocUnc}{1.52}
 \newcommand{\ndFloorUnc}{0.61}
 \newcommand{\ndShedStableXUnc}{0.66}
@@ -921,14 +928,15 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndEtwoMedFbBudHi}{3.00}
 \newcommand{\ndEthreeEqMedTmLo}{54.67}
 \newcommand{\ndEthreeEqMedTmHi}{54.76}
-\newcommand{\ndFluidResBoundLo}{139}
-\newcommand{\ndFluidResBoundHi}{141}
+\newcommand{\ndFluidResBound}{133}
+\newcommand{\ndFluidResBoundLo}{133}
+\newcommand{\ndFluidResBoundHi}{133}
 \newcommand{\ndFluidResPnnLo}{132}
 \newcommand{\ndFluidResPnnHi}{137}
 \newcommand{\ndFluidResFillLo}{318}
 \newcommand{\ndFluidResFillHi}{341}
-\newcommand{\ndFluidMnvBoundLo}{43}
-\newcommand{\ndFluidMnvBoundHi}{45}
+\newcommand{\ndFluidMnvBoundLo}{37}
+\newcommand{\ndFluidMnvBoundHi}{39}
 \newcommand{\ndFluidMnvPnnLo}{40}
 \newcommand{\ndFluidMnvPnnHi}{40}
 \newcommand{\ndKMatchFSentence}{In Block F the ranking depends on $k$: in cell (a) SPLIT-DUTY+DROP reaches SHED's mean goodput from $k = 4$ and DVFS from $k = 6$, and in cell (c) SPLIT-DUTY+DROP reaches it from $k = 3$.}
@@ -949,13 +957,13 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndFcDropGpKTen}{35.5}
 \newcommand{\ndTablePK}{%
 (a) & UNCAPPED & 23.8 & 21.9 & +1.8 \\
- & SHED & 23.1 & 24.4 & -1.3 \\
+ & SHED & 23.1 & 24.4 & \ensuremath{-}1.3 \\
  & DVFS & 14.9 & 12.7 & +2.2 \\
 (b) & UNCAPPED & 23.9 & 22.1 & +1.8 \\
  & SHED & 23.7 & 21.9 & +1.8 \\
  & DVFS & 22.9 & 21.0 & +1.9 \\
 (c) & UNCAPPED & 0.1 & 0.1 & +0.1 \\
- & SHED & 24.0 & 27.2 & -3.2 \\
+ & SHED & 24.0 & 27.2 & \ensuremath{-}3.2 \\
  & DVFS & 0.1 & 0.0 & +0.1 \\}
 \newcommand{\ndPKaDvfs}{14.9}
 \newcommand{\ndPKaShed}{23.1}
@@ -969,19 +977,19 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHaShedPnnHiSixty}{0.42}
 \newcommand{\ndHaPermSixty}{0.057}
 \newcommand{\ndHaDiffFull}{2.2}
-\newcommand{\ndHaDiffFullLo}{-0.5}
+\newcommand{\ndHaDiffFullLo}{\ensuremath{-}0.5}
 \newcommand{\ndHaDiffFullHi}{4.9}
 \newcommand{\ndHaDiffFullPos}{4}
 \newcommand{\ndHaDiffSixty}{2.0}
-\newcommand{\ndHaDiffSixtyLo}{-0.5}
+\newcommand{\ndHaDiffSixtyLo}{\ensuremath{-}0.5}
 \newcommand{\ndHaDiffSixtyHi}{4.6}
 \newcommand{\ndHaDiffSixtyPos}{4}
 \newcommand{\ndHaDiffFirst}{2.8}
-\newcommand{\ndHaDiffFirstLo}{-0.8}
+\newcommand{\ndHaDiffFirstLo}{\ensuremath{-}0.8}
 \newcommand{\ndHaDiffFirstHi}{6.5}
 \newcommand{\ndHaDiffFirstPos}{4}
 \newcommand{\ndHaDiffLast}{1.7}
-\newcommand{\ndHaDiffLastLo}{-1.0}
+\newcommand{\ndHaDiffLastLo}{\ensuremath{-}1.0}
 \newcommand{\ndHaDiffLastHi}{4.4}
 \newcommand{\ndHaDiffLastPos}{4}
 \newcommand{\ndHaDdGpFirst}{26.4}
@@ -993,13 +1001,13 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHaNonInfP}{0.006}
 \newcommand{\ndHaNonInfPNoRone}{0.015}
 \newcommand{\ndHaDiffSixtyNoRone}{1.4}
-\newcommand{\ndHaDiffSixtyNoRoneLo}{-1.5}
+\newcommand{\ndHaDiffSixtyNoRoneLo}{\ensuremath{-}1.5}
 \newcommand{\ndHaDiffSixtyNoRoneHi}{4.3}
-\newcommand{\ndHaDiffKOneFive}{-4.6}
-\newcommand{\ndHaDiffKOneFiveLo}{-7.9}
-\newcommand{\ndHaDiffKOneFiveHi}{-1.3}
-\newcommand{\ndHaDiffKTwo}{-1.0}
-\newcommand{\ndHaDiffKTwoLo}{-3.2}
+\newcommand{\ndHaDiffKOneFive}{\ensuremath{-}4.6}
+\newcommand{\ndHaDiffKOneFiveLo}{\ensuremath{-}7.9}
+\newcommand{\ndHaDiffKOneFiveHi}{\ensuremath{-}1.3}
+\newcommand{\ndHaDiffKTwo}{\ensuremath{-}1.0}
+\newcommand{\ndHaDiffKTwoLo}{\ensuremath{-}3.2}
 \newcommand{\ndHaDiffKTwoHi}{1.3}
 \newcommand{\ndHaDiffKThree}{4.2}
 \newcommand{\ndHaDiffKThreeLo}{2.4}
@@ -1018,22 +1026,22 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHaShedDropSixtyPos}{4}
 \newcommand{\ndHaShedDropSixtyAbs}{3.9}
 \newcommand{\ndHaShedDropFirst}{4.6}
-\newcommand{\ndHaShedDropFirstLo}{-1.2}
+\newcommand{\ndHaShedDropFirstLo}{\ensuremath{-}1.2}
 \newcommand{\ndHaShedDropFirstHi}{10.4}
 \newcommand{\ndHaShedDropFirstPos}{3}
 \newcommand{\ndHaShedDropFirstAbs}{4.6}
 \newcommand{\ndHaShedDropLast}{3.6}
-\newcommand{\ndHaShedDropLastLo}{-0.3}
+\newcommand{\ndHaShedDropLastLo}{\ensuremath{-}0.3}
 \newcommand{\ndHaShedDropLastHi}{7.6}
 \newcommand{\ndHaShedDropLastPos}{4}
 \newcommand{\ndHaShedDropLastAbs}{3.6}
 \newcommand{\ndHaDdFdropFull}{6.1}
-\newcommand{\ndHaDdFdropFullLo}{-0.3}
+\newcommand{\ndHaDdFdropFullLo}{\ensuremath{-}0.3}
 \newcommand{\ndHaDdFdropFullHi}{12.6}
 \newcommand{\ndHaDdFdropFullPos}{4}
 \newcommand{\ndHaDdFdropFullAbs}{6.1}
 \newcommand{\ndHaDdFdropSixty}{5.7}
-\newcommand{\ndHaDdFdropSixtyLo}{-0.7}
+\newcommand{\ndHaDdFdropSixtyLo}{\ensuremath{-}0.7}
 \newcommand{\ndHaDdFdropSixtyHi}{12.1}
 \newcommand{\ndHaDdFdropSixtyPos}{4}
 \newcommand{\ndHaDdFdropSixtyAbs}{5.7}
@@ -1043,7 +1051,7 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHaDdFdropFirstPos}{4}
 \newcommand{\ndHaDdFdropFirstAbs}{7.4}
 \newcommand{\ndHaDdFdropLast}{5.1}
-\newcommand{\ndHaDdFdropLastLo}{-0.9}
+\newcommand{\ndHaDdFdropLastLo}{\ensuremath{-}0.9}
 \newcommand{\ndHaDdFdropLastHi}{11.2}
 \newcommand{\ndHaDdFdropLastPos}{4}
 \newcommand{\ndHaDdFdropLastAbs}{5.1}
@@ -1057,15 +1065,15 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHcDiffFullHi}{9.9}
 \newcommand{\ndHcDiffFullPos}{4}
 \newcommand{\ndHcDiffSixty}{1.5}
-\newcommand{\ndHcDiffSixtyLo}{-0.2}
+\newcommand{\ndHcDiffSixtyLo}{\ensuremath{-}0.2}
 \newcommand{\ndHcDiffSixtyHi}{3.1}
 \newcommand{\ndHcDiffSixtyPos}{4}
 \newcommand{\ndHcDiffFirst}{27.7}
 \newcommand{\ndHcDiffFirstLo}{23.2}
 \newcommand{\ndHcDiffFirstHi}{32.2}
 \newcommand{\ndHcDiffFirstPos}{4}
-\newcommand{\ndHcDiffLast}{-0.2}
-\newcommand{\ndHcDiffLastLo}{-2.1}
+\newcommand{\ndHcDiffLast}{\ensuremath{-}0.2}
+\newcommand{\ndHcDiffLastLo}{\ensuremath{-}2.1}
 \newcommand{\ndHcDiffLastHi}{1.7}
 \newcommand{\ndHcDiffLastPos}{2}
 \newcommand{\ndHcDdGpFirst}{31.5}
@@ -1077,14 +1085,14 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHcNonInfP}{0.002}
 \newcommand{\ndHcNonInfPNoRone}{0.004}
 \newcommand{\ndHcDiffSixtyNoRone}{1.0}
-\newcommand{\ndHcDiffSixtyNoRoneLo}{-0.4}
+\newcommand{\ndHcDiffSixtyNoRoneLo}{\ensuremath{-}0.4}
 \newcommand{\ndHcDiffSixtyNoRoneHi}{2.4}
-\newcommand{\ndHcDiffKOneFive}{-6.3}
-\newcommand{\ndHcDiffKOneFiveLo}{-8.2}
-\newcommand{\ndHcDiffKOneFiveHi}{-4.4}
-\newcommand{\ndHcDiffKTwo}{-3.0}
-\newcommand{\ndHcDiffKTwoLo}{-4.8}
-\newcommand{\ndHcDiffKTwoHi}{-1.2}
+\newcommand{\ndHcDiffKOneFive}{\ensuremath{-}6.3}
+\newcommand{\ndHcDiffKOneFiveLo}{\ensuremath{-}8.2}
+\newcommand{\ndHcDiffKOneFiveHi}{\ensuremath{-}4.4}
+\newcommand{\ndHcDiffKTwo}{\ensuremath{-}3.0}
+\newcommand{\ndHcDiffKTwoLo}{\ensuremath{-}4.8}
+\newcommand{\ndHcDiffKTwoHi}{\ensuremath{-}1.2}
 \newcommand{\ndHcDiffKThree}{5.9}
 \newcommand{\ndHcDiffKThreeLo}{4.6}
 \newcommand{\ndHcDiffKThreeHi}{7.2}
@@ -1092,18 +1100,18 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHcDiffKSixLo}{2.4}
 \newcommand{\ndHcDiffKSixHi}{4.8}
 \newcommand{\ndHcShedDropFull}{0.7}
-\newcommand{\ndHcShedDropFullLo}{-4.2}
+\newcommand{\ndHcShedDropFullLo}{\ensuremath{-}4.2}
 \newcommand{\ndHcShedDropFullHi}{5.5}
 \newcommand{\ndHcShedDropFullPos}{3}
 \newcommand{\ndHcShedDropFullAbs}{0.7}
 \newcommand{\ndHcShedDropSixty}{3.5}
-\newcommand{\ndHcShedDropSixtyLo}{-2.1}
+\newcommand{\ndHcShedDropSixtyLo}{\ensuremath{-}2.1}
 \newcommand{\ndHcShedDropSixtyHi}{9.1}
 \newcommand{\ndHcShedDropSixtyPos}{3}
 \newcommand{\ndHcShedDropSixtyAbs}{3.5}
-\newcommand{\ndHcShedDropFirst}{-7.8}
-\newcommand{\ndHcShedDropFirstLo}{-13.8}
-\newcommand{\ndHcShedDropFirstHi}{-1.8}
+\newcommand{\ndHcShedDropFirst}{\ensuremath{-}7.8}
+\newcommand{\ndHcShedDropFirstLo}{\ensuremath{-}13.8}
+\newcommand{\ndHcShedDropFirstHi}{\ensuremath{-}1.8}
 \newcommand{\ndHcShedDropFirstPos}{0}
 \newcommand{\ndHcShedDropFirstAbs}{7.8}
 \newcommand{\ndHcShedDropLast}{5.7}
@@ -1112,22 +1120,22 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHcShedDropLastPos}{4}
 \newcommand{\ndHcShedDropLastAbs}{5.7}
 \newcommand{\ndHcDdFdropFull}{3.3}
-\newcommand{\ndHcDdFdropFullLo}{-1.2}
+\newcommand{\ndHcDdFdropFullLo}{\ensuremath{-}1.2}
 \newcommand{\ndHcDdFdropFullHi}{7.9}
 \newcommand{\ndHcDdFdropFullPos}{3}
 \newcommand{\ndHcDdFdropFullAbs}{3.3}
 \newcommand{\ndHcDdFdropSixty}{4.4}
-\newcommand{\ndHcDdFdropSixtyLo}{-1.4}
+\newcommand{\ndHcDdFdropSixtyLo}{\ensuremath{-}1.4}
 \newcommand{\ndHcDdFdropSixtyHi}{10.2}
 \newcommand{\ndHcDdFdropSixtyPos}{3}
 \newcommand{\ndHcDdFdropSixtyAbs}{4.4}
 \newcommand{\ndHcDdFdropFirst}{0.0}
-\newcommand{\ndHcDdFdropFirstLo}{-1.4}
+\newcommand{\ndHcDdFdropFirstLo}{\ensuremath{-}1.4}
 \newcommand{\ndHcDdFdropFirstHi}{1.4}
 \newcommand{\ndHcDdFdropFirstPos}{2}
 \newcommand{\ndHcDdFdropFirstAbs}{0.0}
 \newcommand{\ndHcDdFdropLast}{5.2}
-\newcommand{\ndHcDdFdropLastLo}{-0.4}
+\newcommand{\ndHcDdFdropLastLo}{\ensuremath{-}0.4}
 \newcommand{\ndHcDdFdropLastHi}{10.8}
 \newcommand{\ndHcDdFdropLastPos}{4}
 \newcommand{\ndHcDdFdropLastAbs}{5.2}
@@ -1180,6 +1188,14 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndHFanOffRuns}{1}
 \newcommand{\ndHaDdGpFanOn}{25.8}
 \newcommand{\ndHaDdFanOnN}{3}
+\newcommand{\ndHClockBelowN}{473}
+\newcommand{\ndHClockTicks}{2,896}
+\newcommand{\ndOtherClockBelowN}{0}
+\newcommand{\ndOtherClockTicks}{78,939}
+\newcommand{\ndFcShedGpFirst}{23.7}
+\newcommand{\ndFcShedSlowN}{1,078}
+\newcommand{\ndFcShedSlowLate}{8}
+\newcommand{\ndFcShedSlowLast}{94}
 \newcommand{\ndHaDdTmSixty}{50.58}
 \newcommand{\ndHaDdTmFirst}{49.96}
 \newcommand{\ndHaShedTmSixty}{50.70}
@@ -1204,28 +1220,38 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndFcShedStartHi}{48.0}
 \newcommand{\ndTableHdiff}{%
 \multicolumn{5}{@{}l}{DVFS+DROP minus SHED (Block H)} \\
-(a) tight cap, medium & +2.2 [-0.5, +4.9] & +2.0 [-0.5, +4.6] & +2.8 [-0.8, +6.5] & +1.7 [-1.0, +4.4] \\
-(c) primary cap, high & +8.0 [+6.1, +9.9] & +1.5 [-0.2, +3.1] & +27.7 [+23.2, +32.2] & -0.2 [-2.1, +1.7] \\
+(a) tight cap, medium & +2.2 [\ensuremath{-}0.5, +4.9] & +2.0 [\ensuremath{-}0.5, +4.6] & +2.8 [\ensuremath{-}0.8, +6.5] & +1.7 [\ensuremath{-}1.0, +4.4] \\
+(c) primary cap, high & +8.0 [+6.1, +9.9] & +1.5 [\ensuremath{-}0.2, +3.1] & +27.7 [+23.2, +32.2] & \ensuremath{-}0.2 [\ensuremath{-}2.1, +1.7] \\
 \addlinespace[2pt]
 \multicolumn{5}{@{}l}{SHED minus SPLIT-DUTY+DROP (Block F)} \\
-(a) tight cap, medium & +4.1 [+0.3, +7.9] & +3.9 [+0.2, +7.5] & +4.6 [-1.2, +10.4] & +3.6 [-0.3, +7.6] \\
-(c) primary cap, high & +0.7 [-4.2, +5.5] & +3.5 [-2.1, +9.1] & -7.8 [-13.8, -1.8] & +5.7 [+1.3, +10.1] \\
+(a) tight cap, medium & +4.1 [+0.3, +7.9] & +3.9 [+0.2, +7.5] & +4.6 [\ensuremath{-}1.2, +10.4] & +3.6 [\ensuremath{-}0.3, +7.6] \\
+(c) primary cap, high & +0.7 [\ensuremath{-}4.2, +5.5] & +3.5 [\ensuremath{-}2.1, +9.1] & \ensuremath{-}7.8 [\ensuremath{-}13.8, \ensuremath{-}1.8] & +5.7 [+1.3, +10.1] \\
 \addlinespace[2pt]
 \multicolumn{5}{@{}l}{DVFS+DROP (Block H) minus SPLIT-DUTY+DROP (Block F), across sessions} \\
-(a) tight cap, medium & +6.1 [-0.3, +12.6] & +5.7 [-0.7, +12.1] & +7.4 [+0.3, +14.5] & +5.1 [-0.9, +11.2] \\
-(c) primary cap, high & +3.3 [-1.2, +7.9] & +4.4 [-1.4, +10.2] & 0.0 [-1.4, +1.4] & +5.2 [-0.4, +10.8] \\}
+(a) tight cap, medium & +6.1 [\ensuremath{-}0.3, +12.6] & +5.7 [\ensuremath{-}0.7, +12.1] & +7.4 [+0.3, +14.5] & +5.1 [\ensuremath{-}0.9, +11.2] \\
+(c) primary cap, high & +3.3 [\ensuremath{-}1.2, +7.9] & +4.4 [\ensuremath{-}1.4, +10.2] & 0.0 [\ensuremath{-}1.4, +1.4] & +5.2 [\ensuremath{-}0.4, +10.8] \\}
 \newcommand{\ndHaModelUnc}{25.0}
 \newcommand{\ndHaModelShed}{26.7}
 \newcommand{\ndHaModelMiss}{5.4}
 \newcommand{\ndHaModelClock}{4.0}
 \newcommand{\ndHaModelClockPct}{74}
+\newcommand{\ndHaModelUncClock}{24.1}
+\newcommand{\ndHaModelShedClock}{25.8}
+\newcommand{\ndHaModelClockPctLogged}{58}
 \newcommand{\ndHcModelUnc}{22.2}
 \newcommand{\ndHcModelShed}{28.9}
 \newcommand{\ndHcModelMiss}{14.3}
 \newcommand{\ndHcModelClock}{6.6}
 \newcommand{\ndHcModelClockPct}{46}
+\newcommand{\ndHcModelUncClock}{21.7}
+\newcommand{\ndHcModelShedClock}{28.4}
+\newcommand{\ndHcModelClockPctLogged}{43}
 \newcommand{\ndHcTdiffSixty}{0.13}
 \newcommand{\ndHcTdiffFirst}{1.91}
+\newcommand{\ndShedOverEthreeN}{3}
+\newcommand{\ndShedOverEthreeLo}{83}
+\newcommand{\ndShedOverEthreeHi}{95}
+\newcommand{\ndShedOverHHi}{38}
 \newcommand{\ndTableH}{%
 (a) tight cap, medium & DVFS+DROP & 4 & 26.4 [23.9, 29.0] & 29.5 to 31.1 & 0.35 to 0.39 & 49.62 to 50.73 & 13 to 18 & 1 of 4 \\
  & SHED & 4 & 24.2 [23.1, 25.3] & 25.3 to 29.3 & 0.33 to 0.43 & 50.67 to 50.74 & 18 to 29 & 0 of 4 \\
@@ -1236,10 +1262,52 @@ UNCAPPED & consistency & 32 & 15 & 0.64 & +0.55 & 1.07 \\}
 \newcommand{\ndEsixTieTostFifteen}{passes}
 \newcommand{\ndEnineLightPctMean}{80.9}
 \newcommand{\ndEnineLightPctList}{75.7, 78.7, 83.4, 85.7}
+\newcommand{\ndEnineLightRunsAboveW}{two}
 \newcommand{\ndEnineLightRunsAbove}{2}
 \newcommand{\ndEnineLightPctMeanSixty}{76}
 \newcommand{\ndEnineLightPctArrMean}{78.7}
 \newcommand{\ndEnineReplayNote}{}
+\newcommand{\ndHROffClockN}{0}
+\newcommand{\ndHRGovOkN}{16}
+\newcommand{\ndHRN}{16}
+\newcommand{\ndHRPushTime}{2026-12-26 01:49:25 UTC}
+\newcommand{\ndHRFirstRun}{2026-12-26 02:34:06 UTC}
+\newcommand{\ndHRaDdGp}{24.8}
+\newcommand{\ndHRaDdGpSixty}{24.5}
+\newcommand{\ndHRaDdThrSixty}{29.5}
+\newcommand{\ndHRaShedGp}{21.8}
+\newcommand{\ndHRaShedGpSixty}{22.1}
+\newcommand{\ndHRaShedThrSixty}{23.0}
+\newcommand{\ndHRaDiffSixty}{2.4}
+\newcommand{\ndHRaDiffSixtyLo}{1.8}
+\newcommand{\ndHRaDiffSixtyHi}{3.0}
+\newcommand{\ndHRaDiffSixtyPos}{4}
+\newcommand{\ndHRaNonInfP}{0.0001}
+\newcommand{\ndHRaDiffKTwo}{\ensuremath{-}1.5}
+\newcommand{\ndHRaDiffKOneFive}{\ensuremath{-}7.6}
+\newcommand{\ndHRaShedKTwo}{20.5}
+\newcommand{\ndHRaDdKTwo}{19.1}
+\newcommand{\ndHRcDdGp}{28.1}
+\newcommand{\ndHRcDdGpSixty}{27.1}
+\newcommand{\ndHRcDdThrSixty}{36.1}
+\newcommand{\ndHRcShedGp}{24.9}
+\newcommand{\ndHRcShedGpSixty}{28.1}
+\newcommand{\ndHRcShedThrSixty}{31.0}
+\newcommand{\ndHRcDiffSixty}{\ensuremath{-}1.0}
+\newcommand{\ndHRcDiffSixtyLo}{\ensuremath{-}2.6}
+\newcommand{\ndHRcDiffSixtyHi}{0.6}
+\newcommand{\ndHRcDiffSixtyPos}{1}
+\newcommand{\ndHRcNonInfP}{0.018}
+\newcommand{\ndHRcDiffKTwo}{\ensuremath{-}6.0}
+\newcommand{\ndHRcDiffKOneFive}{\ensuremath{-}11.2}
+\newcommand{\ndHRcShedKTwo}{25.1}
+\newcommand{\ndHRcDdKTwo}{19.1}
+\newcommand{\ndTableHR}{%
+(a) tight cap, medium & DVFS+DROP & 4 & 24.8 [24.4, 25.1] & 29.4 to 29.8 & 0.37 to 0.38 & 50.72 to 50.75 & 17 to 17 & 0 \\
+ & SHED & 4 & 21.8 [19.8, 23.7] & 21.1 to 24.6 & 0.27 to 0.30 & 50.66 to 50.74 & 31 to 40 & 0 \\
+(c) primary cap, high & DVFS+DROP & 4 & 28.1 [26.8, 29.3] & 36.2 to 37.0 & 0.38 to 0.39 & 53.80 to 53.92 & 26 to 27 & 0 \\
+ & SHED & 4 & 24.9 [23.2, 26.7] & 32.2 to 33.2 & 2.13 to 3.94 & 54.01 to 54.12 & 31 to 33 & 0 \\}
+\newcommand{\ndHRNonInfFailCells}{neither cell}
 \newcommand{\ndTableVerdicts}{%
 E1 & CONVEX-DUTY beats REPLAY and SPLIT-DUTY by more than REPLAY's spread, both profiles, both caps & C/R/S means: pA: 12.3/10.2/14.8; pB: 10.3/8.5/10.7; tA: 4.2/3.0/10.2; tB: 2.3/1.3/6.3 ($n=4$ each); 0 of 4 cells & FAILED \\
 E1 & REPLAY and SPLIT-DUTY tie within REPLAY's spread & 1 of 4 cells tie; held in: pA & FAILED \\
@@ -1277,12 +1345,18 @@ G & G1: SHED-QD served p99 under 1\,s in all runs and goodput at least SHED's & 
 H & H1: cell (a), DVFS+DROP goodput below SHED's (same session) & 26.4 vs 24.2\,req/s ($n=4$+4) & FAILED \\
 H & H2: cell (c), DVFS+DROP goodput below SHED's (same session) & 29.9 vs 21.9\,req/s ($n=4$+4) & FAILED \\
 H & H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5\,$^\circ$C & (a) 30.2 vs 27.2\,req/s, 50.43 vs 50.69\,$^\circ$C; (c) 37.3 vs 36.2\,req/s, 53.51 vs 54.09\,$^\circ$C & FAILED \\
-H & H4: model prediction for DVFS+DROP within 3\,req/s of the measured cell mean & (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 & FAILED \\}
+H & H4: model prediction for DVFS+DROP within 3\,req/s of the measured cell mean & (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 & FAILED \\
+HR & R1: every Block HR run passes the governor and clock checks; no ABORT & 16 of 16 runs; 0 controlled seconds off the clock & CONFIRMED \\
+HR & R2: cell (a), from 60\,s, DVFS+DROP non-inferior to SHED (margin 10\% of SHED, $p<0.05$) & difference +2.4\,req/s, $p=0.0001$ ($n=4$+4) & CONFIRMED \\
+HR & R3: cell (c), from 60\,s, DVFS+DROP non-inferior to SHED (margin 10\% of SHED, $p<0.05$) & difference \ensuremath{-}1.0\,req/s, $p=0.018$ ($n=4$+4) & CONFIRMED \\
+HR & R4: at $k = 2$, from 60\,s, SHED's mean goodput exceeds DVFS+DROP's in both cells & (a) 20.5 vs 19.1\,req/s; (c) 25.1 vs 19.1\,req/s & CONFIRMED \\
+HR & R5: SHED's completed rate from 60\,s at least its Block H value in both cells & (a) 23.0 vs 27.4\,req/s; (c) 31.0 vs 33.6\,req/s & FAILED \\
+HR & R6: each arm's tight-SLA goodput from 60\,s within 10\% of its Block H cell mean & (a) DVFS+DROP 24.5 vs 26.5; (a) SHED 22.1 vs 24.4; (c) DVFS+DROP 27.1 vs 29.4; (c) SHED 28.1 vs 27.9 & CONFIRMED \\}
 \newcommand{\ndVerdictNotDiag}{2}
 \newcommand{\ndVerdictControl}{1}
-\newcommand{\ndVerdictN}{37}
-\newcommand{\ndVerdictConfirmed}{12}
-\newcommand{\ndVerdictFailed}{20}
+\newcommand{\ndVerdictN}{43}
+\newcommand{\ndVerdictConfirmed}{17}
+\newcommand{\ndVerdictFailed}{21}
 \newcommand{\ndVerdictPartial}{0}
 \newcommand{\ndTablePrereg}{%
 E1, E2, E3 (and probe P) & \texttt{b26426a} & 2026-12-22 00:56:58 & 2026-12-22 01:16:26 \\
@@ -1291,7 +1365,8 @@ E5 to E8 & \texttt{9f19c95} & 2026-12-23 14:05:07 & 2026-12-23 16:43:14 \\
 E9 & \texttt{85c3896} & 2026-12-23 21:51:53 & 2026-12-24 00:02:59 \\
 F, G & \texttt{43296de} & 2026-12-23 22:53:01 & 2026-12-24 01:38:43 \\
 E9 replay rerun (harness fix) & \texttt{2a65d20} & 2026-12-24 00:35:14 & 2026-12-24 01:24:14 \\
-H & \texttt{fd8ca19} & 2026-12-25 02:48:53 & 2026-12-25 02:50:24 \\}
+H & \texttt{fd8ca19} & 2026-12-25 02:48:53 & 2026-12-25 02:50:24 \\
+HR (Block H rerun) & \texttt{cbc3409} & 2026-12-26 01:49:25 & 2026-12-26 02:34:06 \\}
 \newcommand{\ndGateExclChanges}{no verdict}
 \newcommand{\ndLegacyFlips}{no verdict}
-\newcommand{\ndSixtyFlips}{5 verdicts (E9 Duty floor 0.4: confirmed to failed; F F3: failed to confirmed; F F4: failed to confirmed; F F5: failed to confirmed; H H3: DVFS+DROP completes: failed to confirmed)}
+\newcommand{\ndSixtyFlips}{six verdicts: the E9 floor prediction becomes failed, and the E8 prediction on SHED's tail, F3 in cells (a) and (b), F4, F5 and H3 become confirmed}

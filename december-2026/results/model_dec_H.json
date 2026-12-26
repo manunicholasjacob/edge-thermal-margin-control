@@ -1,34 +1,50 @@
 {
  "H_hetero_primary_high_DVFSDROP_r1": {
   "unc": 23.675,
-  "shed": 30.64375
+  "unc_clock": 23.125,
+  "shed": 30.64375,
+  "shed_clock": 29.981250000000003
  },
  "H_hetero_primary_high_DVFSDROP_r2": {
   "unc": 20.85,
-  "shed": 28.04375
+  "unc_clock": 20.55625,
+  "shed": 28.04375,
+  "shed_clock": 27.70625
  },
  "H_hetero_primary_high_DVFSDROP_r3": {
   "unc": 22.443749999999998,
-  "shed": 29.4625
+  "unc_clock": 21.987499999999997,
+  "shed": 29.4625,
+  "shed_clock": 28.7625
  },
  "H_hetero_primary_high_DVFSDROP_r4": {
   "unc": 21.6625,
-  "shed": 27.45625
+  "unc_clock": 21.2,
+  "shed": 27.45625,
+  "shed_clock": 27.012500000000003
  },
  "H_hetero_tight_med_DVFSDROP_r1": {
   "unc": 27.89375,
-  "shed": 29.56875
+  "unc_clock": 26.85,
+  "shed": 29.56875,
+  "shed_clock": 28.53125
  },
  "H_hetero_tight_med_DVFSDROP_r2": {
   "unc": 25.1125,
-  "shed": 27.36875
+  "unc_clock": 23.8625,
+  "shed": 27.36875,
+  "shed_clock": 26.04375
  },
  "H_hetero_tight_med_DVFSDROP_r3": {
   "unc": 22.918750000000003,
-  "shed": 24.56875
+  "unc_clock": 22.3625,
+  "shed": 24.56875,
+  "shed_clock": 23.987499999999997
  },
  "H_hetero_tight_med_DVFSDROP_r4": {
   "unc": 24.16875,
-  "shed": 25.46875
+  "unc_clock": 23.4375,
+  "shed": 25.46875,
+  "shed_clock": 24.7375
  }
 }

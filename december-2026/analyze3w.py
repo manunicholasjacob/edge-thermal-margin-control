@@ -47,7 +47,7 @@ def tenant(path, solo_med, dur, rate_intended):
     if LEGACY[0]:
         hi = float(dur) + 5.0
     win = [r for r in rows if lo <= float(r["t_s"]) < hi]
-    w180 = [float(r["latency_ms"]) for r in rows if 20.0 <= float(r["t_s"]) < 180.0]
+    w180 = [float(r["latency_ms"]) for r in rows if START[0] <= float(r["t_s"]) < 180.0]   # follows --start
     lat = np.array([float(r["latency_ms"]) for r in win])
     svc = np.array([float(r["service_ms"]) for r in win])
     m = kv(path + ".meta")
@@ -63,6 +63,7 @@ def tenant(path, solo_med, dur, rate_intended):
          "p99_ms": float(np.percentile(lat, 99)) if len(lat) else None,
          "p99_180_ms": float(np.percentile(w180, 99)) if len(w180) else None,
          "svc_med_ms": float(np.median(svc)) if len(svc) else None,
+         "svc_mean_ms": float(np.mean(svc)) if len(svc) else None,
          "svc_p99_ms": float(np.percentile(svc, 99)) if len(svc) else None,
          "stretch": float(np.median(svc) / solo_med) if len(svc) else None,
          "throughput": len(lat) / span,
@@ -133,7 +134,7 @@ def power(path):
             w.append(float(line.strip().split(",")[1]))
         except (IndexError, ValueError):
             pass
-    return float(np.mean(w[100:])) if len(w) > 150 else None
+    return float(np.mean(w[100:])) if len(w) > 150 else None   # skips 100 samples, about 13 s at the logged 7.5 Hz
 
 
 def main():
@@ -176,7 +177,7 @@ def main():
         if pw is not None:
             r["power_w"] = pw
             served = sum(t["n"] for t in ts)
-            span = dur - 20.0
+            span = dur - START[0]      # same window as the completions it is divided by
             r["energy_per_served_j"] = pw * span / max(served, 1)
             met = r["goodput_tight"] * span
             r["energy_per_met_j"] = (pw * span / met) if met > 0 else None

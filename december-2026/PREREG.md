@@ -280,3 +280,15 @@ non-inferiority as a one-sided paired t-test with a margin of 10 percent of SHED
 verified replication. If R2, R3 or R4 fails, the paper reports HR as the governing result for the
 frequency-ceiling-with-drop guidance and states which Block H claim did not replicate. Block H stays
 in the record either way, labelled as run under a scaling governor.
+
+## Note, 26 Dec 2026, after Block HR: outcome
+
+The Block HR note above was public at 2026-12-26 01:49:25 UTC (merge commit `5936068`); the first HR run
+started at 02:34:06 UTC and the block ended at 03:29:18 UTC. All 16 runs completed in the registered
+order, every run passed the governor and clock checks, and no run was excluded. Scored as registered:
+R1 confirmed; R2 confirmed (cell (a), difference +2.4 req/s, p = 0.0001); R3 confirmed (cell (c),
+difference -1.0 req/s, p = 0.018); R4 confirmed (k = 2: SHED 20.5 vs 19.1 and 25.1 vs 19.1 req/s);
+R5 failed (SHED completed 23.0 and 31.0 req/s from 60 s, against 27.4 and 33.6 in Block H); R6
+confirmed. Under the use rule, the paper keeps its Block H conclusions and reports Block HR as the
+governor-verified replication. Logs: `results/logs_HR.tgz` (sha256
+4ea99c35d8e0d94a8b3281083cb5d6a75e58cae87de1a6977553339937020e12).

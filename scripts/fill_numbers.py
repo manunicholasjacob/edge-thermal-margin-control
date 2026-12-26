@@ -142,7 +142,7 @@ macros = {
     "npMatchRatio": f"{match_ratio:.2f}",
     "npTmaxEqualHigh": f"{hi_eq:.1f}",
     "npTmaxConvexHigh": f"{hi_cx:.1f}",
-    "npTmaxDeltaHigh": f"{round(hi_eq, 1) - round(hi_cx, 1):.1f}",
+    "npTmaxDeltaHigh": f"{hi_eq - hi_cx:.1f}",
     "npPninetynineEqualMed": fmt_ms(p99_eq),
     "npPnnSlack": fmt_ms(p99_slack),
     "npPnnBind": fmt_ms(p99_bind),

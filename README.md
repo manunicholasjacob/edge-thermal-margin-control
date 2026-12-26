@@ -7,13 +7,13 @@ Quotas for Multi-Tenant Inference on a Raspberry Pi 5"** (earlier titles: "A The
 Decision: Shedding Versus Throttling for Multi-Tenant Inference on a Raspberry Pi 5"; "When Thermal-Margin
 Control Helps and When It Hurts").
 
-**Status, 25 December 2026:** a revised manuscript is in preparation; it is not under review. The
-December 2026 campaign (blocks E1 to E9, F, G and H in `december-2026/`) is complete; its results are
+**Status, 26 December 2026:** a revised manuscript is in preparation; it is not under review. The
+December 2026 campaign (blocks E1 to E9, F, G, H and HR in `december-2026/`) is complete; its results are
 summarized below and its data are in `december-2026/results/`. Release v3.0.0 (version DOI 10.5281/zenodo.25615258) archives blocks E1 to G; release v3.1.0 (10.5281/zenodo.25631371) adds Block H and the analysis behind the revised manuscript.
 
 ## December 2026 results
 
-The December campaign ran 424 gated runs on the same Raspberry Pi 5 in pre-registered blocks. Each block's
+The December campaign ran 440 gated runs on the same Raspberry Pi 5 in pre-registered blocks. Each block's
 design and predictions were pushed before its first run (GitHub's server-side push times, UTC):
 
 | Blocks | Commit | Pushed | First run |
@@ -25,6 +25,7 @@ design and predictions were pushed before its first run (GitHub's server-side pu
 | F, G | `43296de` | 2026-12-23 22:53:01 | 2026-12-24 01:38:43 |
 | E9 replay rerun (harness fix) | `2a65d20` | 2026-12-24 00:35:14 | 2026-12-24 01:24:14 |
 | H | `fd8ca19` | 2026-12-25 02:48:53 | 2026-12-25 02:50:24 |
+| HR (Block H rerun) | `cbc3409` | 2026-12-26 01:49:25 | 2026-12-26 02:34:06 |
 
 Arm names used below: UNCAPPED (`equal`), SPLIT-DUTY (`admission`, equal split of the feedback budget as
 `cpu.max` quotas), CONVEX-DUTY (`convex`), REPLAY (`matched`), SHED (budget enforced as admitted request
@@ -52,6 +53,12 @@ rates), SPLIT-DUTY+DROP, SHED-NOCAP, DVFS, SHED-QD (Blocks F and G), DVFS+DROP (
   threshold was set for k = 2.5). The paper adopts a weaker form of the registered guidance change: near
   k = 2.5 and where the clock can be lowered, a frequency ceiling with a deadline drop is at least as good a
   choice as rejection.
+- **Governor check (Block HR).** Block H ran with a load-following CPU governor, which the harness neither
+  set nor checked. Block HR repeated its 16 runs with the governor set to `performance` and read back around
+  every run (all 16 passed, 0 seconds off the clock). From 60 s, DVFS+DROP was non-inferior to SHED in both
+  cells (difference +2.4 [+1.8, +3.0] and -1.0 [-2.6, +0.6] req/s), and at k = 2 SHED again served more.
+  The one failed prediction (R5): with the clock fixed, SHED completed fewer requests per second than in
+  Block H. Logs: `results/logs_HR.tgz`.
 - **Rate sizing (Block G).** With three identical tenants, SHED left multi-second tails; adding a
   queueing-delay test (SHED-QD) kept every worst-tenant p99 at 0.12 s and raised goodput from 20.3 to 31.6
   req/s at high load.
@@ -102,19 +109,26 @@ Every prediction and its verdict, generated from the data (`december-2026/result
 | H | H2: cell (c), DVFS+DROP goodput below SHED's (same session) | 29.9 vs 21.9 req/s (n=4+4) | FAILED |
 | H | H3: DVFS+DROP completes more than SHED in both cells, mean temperatures within 0.5 C | (a) 30.2 vs 27.2 req/s, 50.43 vs 50.69 C; (c) 37.3 vs 36.2 req/s, 53.51 vs 54.09 C | FAILED |
 | H | H4: model prediction for DVFS+DROP within 3 req/s of the measured cell mean | (a) predicted 21.0, measured 26.4; (c) predicted 15.6, measured 29.9 | FAILED |
+| HR | R1: every Block HR run passes the governor and clock checks; no ABORT | 16 of 16 runs; 0 controlled seconds off the clock | CONFIRMED |
+| HR | R2: cell (a), from 60 s, DVFS+DROP non-inferior to SHED (margin 10% of SHED, p<0.05) | difference +2.4 req/s, p=0.0001 (n=4+4) | CONFIRMED |
+| HR | R3: cell (c), from 60 s, DVFS+DROP non-inferior to SHED (margin 10% of SHED, p<0.05) | difference -1.0 req/s, p=0.018 (n=4+4) | CONFIRMED |
+| HR | R4: at k = 2, from 60 s, SHED's mean goodput exceeds DVFS+DROP's in both cells | (a) 20.5 vs 19.1 req/s; (c) 25.1 vs 19.1 req/s | CONFIRMED |
+| HR | R5: SHED's completed rate from 60 s at least its Block H value in both cells | (a) 23.0 vs 27.4 req/s; (c) 31.0 vs 33.6 req/s | FAILED |
+| HR | R6: each arm's tight-SLA goodput from 60 s within 10% of its Block H cell mean | (a) DVFS+DROP 24.5 vs 26.5; (a) SHED 22.1 vs 24.4; (c) DVFS+DROP 27.1 vs 29.4; (c) SHED 28.1 vs 27.9 | CONFIRMED |
 
 Harness note: the two E9 REPLAY runs of replication 1 failed before starting because the harness looked for
 the replayed run under the wrong name; they were rerun unchanged after a note pushed in `2a65d20`.
 
 Data and analysis (`december-2026/`): `results/logs_dec2026.tgz` (per-request and per-second logs of the
 first 408 runs, calibration, campaign log), `results/logs_H.tgz` (the 16 Block H runs; extract next to the
-first archive), `results/all_results3w.json` (windowed per-run analysis,
+first archive), `results/logs_HR.tgz` (the 16 Block HR runs), `results/all_results3w.json` (windowed per-run analysis,
 `analyze3w.py`), `results/model_dec.json` and `results/model_dec_H.json` (queueing-model check and the Block H rerun, `model_dec.py`), `results/numbers_dec.tex`
 (every December number in the manuscript, `fill_dec.py`). To regenerate:
 
 ```bash
 tar xzf december-2026/results/logs_dec2026.tgz -C /tmp/dec   # logs/, calib.json, e1_profiles.json
 tar xzf december-2026/results/logs_H.tgz -C /tmp/dec         # logs/H_* (Block H)
+tar xzf december-2026/results/logs_HR.tgz -C /tmp/dec logs  # logs/HR_* (Block HR; its CAMPAIGN.log is in results/CAMPAIGN_HR.log)
 python december-2026/analyze3w.py --root /tmp/dec --out all_results3w.json
 python december-2026/analyze3w.py --start 60 --root /tmp/dec --out all_results3w_from60.json   # read by fill_dec and make_figs
 python december-2026/model_dec.py /tmp/dec all_results3w.json model_dec.json      # also writes model_dec_H.json (Block H rerun)
@@ -156,8 +170,7 @@ tenant-level convexity is redundant. Equal sharing dominates goodput and tails w
 binds; what the cap buys is temperature (roughly 4-5 C of T_max at high load); and under
 open-loop load, duty throttling converts thermal margin into queue depth, inflating p99 by an
 order of magnitude at medium load. No cap placement or arrival process reproduces the retracted
-result. Practitioner rule: enforce thermal caps by request-level admission, not duty throttling,
-and skip the per-tenant solver if throttling is used.
+result. The December 2026 campaign below supersedes the practical guidance drawn from this campaign.
 
 **Correction, December 2026.** The single matched/convex goodput ratio of 1.01 in
 `paper/numbers_v3.tex` (`\npMatchRatio`) was described as holding where the cap binds. It does
@@ -175,7 +188,7 @@ The March 2026 logs and the superseded manuscript are retained under `legacy/` f
 ## Contents
 
 ```
-paper/main_v3_matched.pdf    the revised letter
+paper/main_v3_matched.pdf    the revised letter (superseded by the December 2026 manuscript)
 figures/fig_matched.pdf      load sweep: goodput / p99 / T_max per policy
 scripts/
   tenant2.py                 ONNX tenant: open-loop queue, arrival->completion latency
